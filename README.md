@@ -1,0 +1,148 @@
+# xlmerge-checksum
+
+여러 엑셀(.xlsx)·CSV 파일을 **한 통합 문서로 합치고**, 합친 결과가 원본과 맞는지 보여 주는 **`검산` 시트**를 함께 만드는 파이썬 스크립트입니다.
+
+[English below](#english)
+
+**설치 없이 해 보기:** [브라우저 데모](https://geunwooh.github.io/data-portfolio/merge/)에 파일을 끌어다 놓으면 같은 코드가 브라우저 안(Pyodide)에서 돌아 검산 시트가 붙은 .xlsx를 내려받을 수 있습니다. 파일은 어떤 서버에도 올라가지 않습니다. 파일이 없어도 "공개 예제로 바로 합치기" 버튼 한 번으로 이 저장소의 예제 결과를 볼 수 있습니다.
+
+같은 사람이 만든 도구: [pdf2xlsx-checksum](https://github.com/GeunwooH/pdf2xlsx-checksum) (PDF 표 → 엑셀 + 검산 시트)
+
+## 무엇을 하나요
+
+- `.csv` `.tsv` `.txt` `.xlsx` `.xlsm` 파일, 또는 그 파일이 든 폴더를 받아 `취합` 시트 하나로 이어 붙입니다. 엑셀 파일은 모든 시트를 읽습니다.
+- CSV마다 글자 인코딩(UTF-8, CP949/EUC-KR)과 구분자(쉼표, 탭, 세미콜론, 세로줄)를 알아냅니다. 엑셀에서 "CSV로 저장"한 한글 파일도 그대로 넣으면 됩니다.
+- 규칙 파일(`rules.json`)로 파일마다 다른 열 이름을 한 이름으로 맞춥니다. 예: `업체명`, `고객` → `거래처`.
+- `1,234`, `(5,000)`, `△1,200`, `7500원`을 엑셀 숫자로 저장합니다. `001` 같은 코드는 글자로 둡니다. 날짜(`2026.11.20`, `2026년 1월 2일`, 엑셀 일련번호)를 날짜로 바꿉니다.
+- 중복 행(기본: 모든 열 값이 같은 행)은 처음 나온 것만 남기고 `중복` 시트로 옮깁니다. 어느 행과 겹쳤는지도 적습니다.
+- 숫자로 바꿀 수 없는 값이나 필수 열이 빈 행은 지우지 않고 `확인 필요` 열에 이유를 적고 빨갛게 칠합니다.
+- 모든 행에 `원본 파일`과 `원본 행` 번호를 붙여, 엑셀에서 원본으로 바로 찾아갈 수 있습니다.
+
+## 설치
+
+파이썬 3.10 이상과 openpyxl만 있으면 됩니다.
+
+```bash
+pip install "git+https://github.com/GeunwooH/xlmerge-checksum@v0.1.0"
+xlmerge 결과.xlsx 1월.csv 2월.csv 3월.xlsx
+```
+
+clone해서 쓸 수도 있습니다.
+
+```bash
+git clone https://github.com/GeunwooH/xlmerge-checksum.git
+cd xlmerge-checksum
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python xlmerge.py 결과.xlsx 폴더/
+```
+
+## 사용법
+
+```bash
+xlmerge 결과.xlsx 입력1.csv 입력2.xlsx            # 같은 이름의 열끼리 합침
+xlmerge 결과.xlsx 매출폴더/ --rules rules.json    # 열 이름 맞춤, 형식, 중복 기준을 규칙으로
+xlmerge 결과.xlsx a.csv b.csv --dedupe-on 주문번호  # 주문번호가 같으면 중복
+```
+
+| 옵션 | 뜻 |
+|---|---|
+| `--rules` | 규칙 JSON 파일. 아래 예 참고. |
+| `--dedupe-on` | 중복을 판단할 열(쉼표로 구분). 기본은 모든 열. |
+| `--no-dedupe` | 중복 행을 지우지 않습니다. |
+| `--json` | 검산 결과를 JSON으로 출력합니다. |
+
+실행이 끝나면 다음처럼 출력합니다. 검산이 하나라도 어긋나면 종료 코드 1, 입력 문제는 2입니다.
+
+```
+결과.xlsx: rows_in=19 duplicates=1 rows_out=18 needs_check=0 check_ok=2/2
+  인구: 원본 7,733,080,628 - 중복 1,410,710,000 = 취합 6,322,370,628
+```
+
+### 규칙 파일 예 (`examples/rules.json`)
+
+```json
+{
+  "columns": {"국가": ["Country Name", "국가명", "country"],
+              "국가코드": ["Country Code", "코드", "iso3"],
+              "연도": ["Year", "year"],
+              "인구": ["Value", "인구(명)", "population"]},
+  "types": {"연도": "text", "인구": "number"},
+  "required": ["국가코드", "연도", "인구"],
+  "dedupe_on": ["국가코드", "연도"],
+  "group_by": [["연도"]],
+  "sum": ["인구"]
+}
+```
+
+| 키 | 뜻 |
+|---|---|
+| `columns` | 최종 열 이름과 그 별칭. 이 키가 있으면 여기 적은 열만 남기고 나머지는 검산 시트의 `매핑 안 된 열`에 적습니다. 공백·밑줄·괄호와 대소문자는 무시하고 비교합니다. |
+| `types` | `number`, `date`, `text`. 적지 않은 열은 모든 값이 숫자일 때 숫자로 봅니다. |
+| `required` | 비어 있으면 `확인 필요`로 표시할 열 |
+| `dedupe_on` | 중복 기준 열 |
+| `group_by` | 열 묶음마다 `요약_<열>` 시트(건수·합계)를 만듭니다. 중복은 빼고 셉니다. |
+| `sum` | 검산과 요약에서 합계를 낼 열. 적지 않으면 숫자 열 전부. |
+
+## `검산` 시트 읽는 법
+
+| 열 | 뜻 |
+|---|---|
+| 원본, 인코딩 | 파일 이름(엑셀은 `파일:시트`)과 읽은 인코딩 |
+| 읽은 행, 중복 제거 행, 취합 행 | 원본에서 읽은 데이터 행 수, 그중 중복으로 뺀 수, 남은 수 |
+| 확인 필요 행 | 남은 행 가운데 숫자·날짜 변환에 실패했거나 필수 값이 빈 행 수 |
+| `<열> 원본 합계 / 중복 합계 / 취합 합계` | 숫자 열마다 원본 합계, 중복으로 뺀 합계, 남은 합계 |
+
+아래쪽 표는 **저장한 `취합` 시트를 다시 읽어 센 값**이 `원본 - 중복`과 같은지 봅니다. 행 수와 숫자 열 합계마다 `OK` 또는 `불일치`가 나옵니다. 합계는 소수점 오차가 없도록 10진수로 더합니다.
+
+공개 예제(`examples/`: 세계은행 국가별 인구 2022~2024, 그중 2023년 파일은 CP949·쉼표 숫자·중복 1행)로 만든 결과:
+
+| 원본 | 인코딩 | 읽은 행 | 중복 제거 행 | 취합 행 | 인구 원본 합계 | 인구 중복 합계 | 인구 취합 합계 |
+|---|---|---|---|---|---|---|---|
+| pop-2022.csv | utf-8 | 6 | 0 | 6 | 2,105,827,330 | 0 | 2,105,827,330 |
+| pop-2023-cp949.csv | cp949 | 7 | 1 | 6 | 3,518,043,786 | 1,410,710,000 | 2,107,333,786 |
+| pop-2024.csv | utf-8 | 6 | 0 | 6 | 2,109,209,512 | 0 | 2,109,209,512 |
+| 합계 | | 19 | 1 | 18 | 7,733,080,628 | 1,410,710,000 | 6,322,370,628 |
+
+## 한계
+
+- 엑셀 수식 셀은 마지막으로 저장된 계산값을 읽습니다. 한 번도 엑셀에서 열어 저장하지 않은 수식은 빈 값이 됩니다.
+- 첫 비어 있지 않은 행을 머리글로 봅니다. 머리글 위에 제목 줄이 있는 파일은 그 줄을 지우고 넣으세요.
+- `.xls`(옛 형식)는 읽지 않습니다. 엑셀에서 `.xlsx`로 다시 저장해 주세요.
+
+## 개발
+
+```bash
+.venv/bin/pip install pytest
+.venv/bin/python -m pytest -q
+```
+
+테스트는 손으로 센 합계와 비교합니다(`tests/data`의 합성 매출 파일 3개: UTF-8 CSV, CP949 탭 구분, 엑셀). 중복 제거, CP949 읽기, 열 이름 맞춤, 괄호 음수, 검산 다시 세기를 하나씩 망가뜨리면 테스트가 실패하는 것을 확인했습니다.
+
+라이선스: MIT
+
+---
+
+## English
+
+`xlmerge` merges many Excel/CSV files into one workbook and adds a **checksum sheet (`검산`)** that proves the merge kept every number.
+
+**Try it without installing:** the [browser demo](https://geunwooh.github.io/data-portfolio/merge/) runs the same code in your browser (Pyodide). Files never leave your machine. A one-click button merges the public example below.
+
+- Reads `.csv/.tsv/.txt/.xlsx/.xlsm` files or folders; detects UTF-8 vs CP949 and the delimiter per file.
+- Maps different header names to one column with `rules.json` (`columns`), converts numbers like `1,234`, `(5,000)`, `7500원` and dates.
+- Removes duplicate rows (all columns by default, or `--dedupe-on`) and moves them to a `중복` sheet with a pointer to the kept row.
+- Rows that fail conversion are kept and marked in `확인 필요` with the reason.
+- The `검산` sheet lists, per source: rows read, duplicates removed, rows kept, and for each numeric column the source total, duplicate total and merged total. It then re-reads the saved merged sheet and checks `source - duplicates == merged` for the row count and every numeric total (decimal arithmetic). Exit code 1 if any check fails.
+
+```bash
+pip install "git+https://github.com/GeunwooH/xlmerge-checksum@v0.1.0"
+xlmerge out.xlsx examples/pop-2022.csv examples/pop-2023-cp949.csv examples/pop-2024.csv --rules examples/rules.json
+# out.xlsx: rows_in=19 duplicates=1 rows_out=18 needs_check=0 check_ok=2/2
+```
+
+Example data: World Bank population (SP.POP.TOTL) for six countries, 2022–2024; the 2023 file is CP949 with Korean headers and one duplicate row.
+
+Related tool by the same author: [pdf2xlsx-checksum](https://github.com/GeunwooH/pdf2xlsx-checksum) (PDF tables to Excel with a checksum sheet).
+
+License: MIT

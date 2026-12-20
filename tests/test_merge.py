@@ -1,0 +1,147 @@
+import datetime
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import openpyxl
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "tests" / "data"
+EXAMPLES = ROOT / "examples"
+sys.path.insert(0, str(ROOT))
+
+import xlmerge  # noqa: E402
+
+
+def cli(*args):
+    env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
+    return subprocess.run([sys.executable, str(ROOT / "xlmerge.py"), *map(str, args)],
+                          capture_output=True, text=True, encoding="utf-8", env=env)
+
+
+def sheet_rows(path, name):
+    return list(openpyxl.load_workbook(path)[name].iter_rows(values_only=True))
+
+
+def sales(tmp_path):
+    out = tmp_path / "sales.xlsx"
+    rep = xlmerge.merge([DATA / "a-shop.csv", DATA / "b-pos-cp949.tsv", DATA / "c-store.xlsx"], out,
+                        rules=DATA / "sales-rules.json")
+    return out, rep
+
+
+def test_sales_totals_match_hand_count(tmp_path):
+    out, rep = sales(tmp_path)
+    assert (rep["rows_in"], rep["duplicates"], rep["rows_out"], rep["needs_check"]) == (9, 1, 8, 2)
+    assert rep["sums"]["금액"] == {"before": 62400, "duplicates": 12000, "after": 50400}
+    assert rep["sums"]["수량"] == {"before": 108, "duplicates": 10, "after": 98}
+    assert rep["check_ok"] == rep["check_total"] == 3
+
+    check = sheet_rows(out, "검산")
+    assert check[0][:6] == ("원본", "인코딩", "읽은 행", "중복 제거 행", "취합 행", "확인 필요 행")
+    assert [r[:6] for r in check[1:5]] == [
+        ("a-shop.csv", "utf-8", 4, 1, 3, 1),
+        ("b-pos-cp949.tsv", "cp949", 3, 0, 3, 1),
+        ("c-store.xlsx:12월", "xlsx", 2, 0, 2, 0),
+        ("합계", None, 9, 1, 8, 2),
+    ]
+    assert check[1][6:] == (28, 10, 18, 31500, 12000, 19500)
+    assert check[4][6:] == (108, 10, 98, 62400, 12000, 50400)
+    assert ("매핑 안 된 열", "c-store.xlsx:12월", "비고") in [r[:3] for r in check]
+
+
+def test_merged_sheet_keeps_values_and_flags_problems(tmp_path):
+    out, _ = sales(tmp_path)
+    rows = sheet_rows(out, "취합")
+    assert rows[0] == ("날짜", "거래처", "상품", "수량", "금액", "원본 파일", "원본 행", "확인 필요")
+    body = {(r[5], r[6]): r for r in rows[1:]}
+    assert body[("b-pos-cp949.tsv", 3)][1:5] == ("바사유통", "지우개", 50, -5000)
+    assert body[("b-pos-cp949.tsv", 4)][7] == "날짜 빈 값"
+    assert body[("a-shop.csv", 5)][7] == "금액 숫자 아님: 'abc'"
+    assert body[("a-shop.csv", 4)][4] == 7500
+    assert body[("c-store.xlsx:12월", 3)][0] == datetime.datetime(2025, 12, 19)
+
+
+def test_duplicate_sheet_points_to_kept_row(tmp_path):
+    out, _ = sales(tmp_path)
+    dups = sheet_rows(out, "중복")
+    assert dups[1:] == [(dups[1][0], "가나상사", "볼펜", 10, 12000, "a-shop.csv", 3, "a-shop.csv", 2)]
+
+
+def test_public_example_cli(tmp_path):
+    out = tmp_path / "pop.xlsx"
+    run = cli(out, *sorted(EXAMPLES.glob("*.csv")), "--rules", EXAMPLES / "rules.json")
+    assert run.returncode == 0, run.stderr
+    assert "rows_in=19 duplicates=1 rows_out=18 needs_check=0 check_ok=2/2" in run.stdout
+    check = sheet_rows(out, "검산")
+    assert [r[:6] for r in check[1:4]] == [
+        ("pop-2022.csv", "utf-8", 6, 0, 6, 0),
+        ("pop-2023-cp949.csv", "cp949", 7, 1, 6, 0),
+        ("pop-2024.csv", "utf-8", 6, 0, 6, 0),
+    ]
+    assert check[4][6:9] == (7733080628, 1410710000, 6322370628)
+    merged = sheet_rows(out, "취합")
+    kor = [r for r in merged if r[1] == "KOR"]
+    assert [(r[0], r[2], r[3]) for r in kor] == [
+        ("Korea, Rep.", "2022", 51672569), ("대한민국", "2023", 51712619), ("Korea, Rep.", "2024", 51751065)]
+    assert sheet_rows(out, "요약_연도")[1:] == [("2022", 6, 2105827330), ("2023", 6, 2107333786), ("2024", 6, 2109209512)]
+
+
+def test_without_rules_columns_union_and_whole_row_dedupe(tmp_path):
+    (tmp_path / "x.csv").write_text("코드,이름,금액\n001,가,1000\n002,나,2000\n", encoding="utf-8")
+    (tmp_path / "y.csv").write_bytes("코드,금액,비고\n002,2000,\n001,1000,메모\n".encode("cp949"))
+    out = tmp_path / "o.xlsx"
+    rep = xlmerge.merge([tmp_path / "x.csv", tmp_path / "y.csv"], out)
+    rows = sheet_rows(out, "취합")
+    assert rows[0][:4] == ("코드", "이름", "금액", "비고")
+    assert [r[:4] for r in rows[1:]] == [("001", "가", 1000, None), ("002", "나", 2000, None),
+                                         ("002", None, 2000, None), ("001", None, 1000, "메모")]
+    assert rep["duplicates"] == 0 and rep["sums"] == {"금액": {"before": 6000, "duplicates": 0, "after": 6000}}
+
+    rep = xlmerge.merge([tmp_path / "x.csv", tmp_path / "y.csv"], out, dedupe_on=["코드"])
+    assert (rep["duplicates"], rep["sums"]["금액"]["after"]) == (2, 3000)
+
+
+def test_quoted_newline_and_decimal_sums(tmp_path):
+    (tmp_path / "q.csv").write_text('id,memo,amt\nA,"two\nlines",0.1\nB,x,0.2\n', encoding="utf-8")
+    rep = xlmerge.merge([tmp_path / "q.csv"], tmp_path / "q.xlsx")
+    assert rep["sums"]["amt"]["after"] == 0.3
+    assert [r[4] for r in sheet_rows(tmp_path / "q.xlsx", "취합")[1:]] == [2, 4]
+
+
+def test_folder_input_skips_output_and_lock_files(tmp_path):
+    (tmp_path / "a.csv").write_text("k,v\n1,10\n", encoding="utf-8")
+    (tmp_path / "~$a.xlsx").write_bytes(b"lock")
+    out = tmp_path / "merged.xlsx"
+    rep = xlmerge.merge([tmp_path], out)
+    rep2 = xlmerge.merge([tmp_path], out)
+    assert rep["rows_in"] == rep2["rows_in"] == 1
+
+
+@pytest.mark.parametrize("content, message", [
+    (b"\xff\xfe\x00\x00broken", "인코딩"),
+    (None, "파일이 없습니다"),
+])
+def test_bad_input_exits_2_with_message(tmp_path, content, message):
+    src = tmp_path / "bad.csv"
+    if content is not None:
+        src.write_bytes(content)
+    run = cli(tmp_path / "o.xlsx", src)
+    assert run.returncode == 2
+    assert message in run.stderr
+
+
+def test_rules_reject_unknown_keys(tmp_path):
+    (tmp_path / "r.json").write_text('{"colums": {}}', encoding="utf-8")
+    with pytest.raises(xlmerge.InputError, match="colums"):
+        xlmerge.merge([DATA / "a-shop.csv"], tmp_path / "o.xlsx", rules=tmp_path / "r.json")
+
+
+@pytest.mark.parametrize("raw, expected", [
+    ("12,000", 12000), ("(5000)", -5000), ("△1,200", -1200), ("7500원", 7500), ("1.5", 1.5),
+    ("1,2,3", None), ("abc", None), ("-", None),
+])
+def test_to_number(raw, expected):
+    assert xlmerge.to_number(raw)[0] == expected

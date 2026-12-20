@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "xlmerge-checksum"
+version = "0.1.0"
+description = "Merge many Excel/CSV files into one workbook with a checksum sheet (검산 시트)"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = ["openpyxl>=3.1"]
+
+[project.scripts]
+xlmerge = "xlmerge:main"
+
+[project.urls]
+Homepage = "https://github.com/GeunwooH/xlmerge-checksum"
+Demo = "https://geunwooh.github.io/data-portfolio/merge/"
+
+[tool.setuptools]
+py-modules = ["xlmerge"]
