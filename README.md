@@ -139,6 +139,8 @@ xlmerge 결과.xlsx a.csv b.csv --dedupe-on 주문번호  # 주문번호가 같�
 
 기여: 버그 신고와 수정 제안을 환영합니다. 개발 환경과 규칙은 [CONTRIBUTING.md](CONTRIBUTING.md)에 있고, 처음이라면 [good first issue](https://github.com/GeunwooH/xlmerge-checksum/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)부터 보세요. 첫 외부 기여(UTF-16 읽기, #2)는 v0.1.2에 들어갔습니다.
 
+감사: [@Sonike](https://github.com/Sonike) (BOM이 있는 UTF-16 CSV·TXT 읽기, [#2](https://github.com/GeunwooH/xlmerge-checksum/pull/2))
+
 라이선스: MIT
 
 ---
@@ -174,5 +176,7 @@ Encoding detection check (2026-12-21): 18 CSVs downloaded from data.go.kr (16 CP
 Related tool by the same author: [pdf2xlsx-checksum](https://github.com/GeunwooH/pdf2xlsx-checksum) (PDF tables to Excel with a checksum sheet).
 
 Contributing: bug reports and fixes are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md) and the [good first issues](https://github.com/GeunwooH/xlmerge-checksum/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
+
+Thanks: [@Sonike](https://github.com/Sonike) (reading UTF-16 CSV/TXT files with a BOM, [#2](https://github.com/GeunwooH/xlmerge-checksum/pull/2))
 
 License: MIT
