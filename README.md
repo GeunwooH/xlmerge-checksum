@@ -28,17 +28,17 @@
 
 ## 설치
 
-파이썬 3.10 이상과 openpyxl만 있으면 됩니다. 아직 PyPI에는 올리지 않았고, GitHub 태그에서 바로 설치합니다. `@v0.1.2`처럼 태그를 붙이면 같은 버전이 설치되고, 버전별 변경 사항은 [CHANGELOG.md](CHANGELOG.md)에 있습니다.
+파이썬 3.10 이상과 openpyxl만 있으면 됩니다. 아직 PyPI에는 올리지 않았고, GitHub 태그에서 바로 설치합니다. `@v0.1.3`처럼 태그를 붙이면 같은 버전이 설치되고, 버전별 변경 사항은 [CHANGELOG.md](CHANGELOG.md)에 있습니다.
 
 ```bash
-pip install "git+https://github.com/GeunwooH/xlmerge-checksum@v0.1.2"
+pip install "git+https://github.com/GeunwooH/xlmerge-checksum@v0.1.3"
 xlmerge 결과.xlsx 1월.csv 2월.csv 3월.xlsx
 ```
 
 git이 없는 PC에서는 릴리스에 올려 둔 wheel 파일 주소로 설치합니다.
 
 ```bash
-pip install https://github.com/GeunwooH/xlmerge-checksum/releases/download/v0.1.2/xlmerge_checksum-0.1.2-py3-none-any.whl
+pip install https://github.com/GeunwooH/xlmerge-checksum/releases/download/v0.1.3/xlmerge_checksum-0.1.3-py3-none-any.whl
 ```
 
 clone해서 쓸 수도 있습니다.
@@ -122,6 +122,8 @@ xlmerge 결과.xlsx a.csv b.csv --dedupe-on 주문번호  # 주문번호가 같�
 
 인코딩 감지 실측: 2026-12-21에 공공데이터포털에서 받은 CSV 18개(CP949 16개, UTF-8 2개, 가장 큰 파일 22MB·227,102행)를 넣었을 때 잘못 판정한 파일은 0개였습니다. CP949 3개와 UTF-8 1개가 섞인 약국 현황 CSV를 합친 예: [CSV 한글 깨짐: 인코딩이 섞인 CSV 합치기](https://geunwooh.github.io/data-portfolio/csv-korean-encoding-merge.html). 도구 없이 pandas만으로 파일마다 인코딩을 골라 읽는 코드와 `latin1` 함정은 [velog 글](https://velog.io/@geunwooh/CSV-%EC%97%AC%EB%9F%AC-%EA%B0%9C-%ED%95%A9%EC%B9%A0-%EB%95%8C-%ED%95%9C%EA%B8%80-%EA%B9%A8%EC%A7%90-%ED%8C%8C%EC%9D%BC%EB%A7%88%EB%8B%A4-%EC%9D%B8%EC%BD%94%EB%94%A9%EC%9D%B4-%EB%8B%A4%EB%A5%BC-%EB%95%8C-pandas%EB%A1%9C-%ED%95%A9%EC%B9%98%EB%8A%94-%EB%B2%95)에 정리했습니다.
 
+공개 CSV 10개 실측(2026-12-21): 공공데이터포털 CP949 CSV 10개를 원본과 따로 대조했고, v0.1.2에서 나온 실패 1건(`-`가 섞인 숫자 열)은 v0.1.3에서 고쳤습니다. 파일별 결과는 [ACCURACY.md](ACCURACY.md)에 있습니다.
+
 ## 한계
 
 - 엑셀 수식 셀은 마지막으로 저장된 계산값을 읽습니다. 한 번도 엑셀에서 열어 저장하지 않은 수식은 빈 값이 됩니다.
@@ -153,7 +155,7 @@ xlmerge 결과.xlsx a.csv b.csv --dedupe-on 주문번호  # 주문번호가 같�
 
 **Who is this for:** office and accounting staff who paste monthly or per-branch Excel/CSV files into one sheet by hand; anyone merging Korean public-data CSVs where CP949 and UTF-8 files are mixed and Excel shows broken Hangul; anyone who has to show that no row was lost or counted twice (the `검산` sheet re-counts rows and numeric totals per source). Not a fit: old `.xls` files, layouts with several title rows above the header, formulas that were never calculated and saved.
 
-**Install:** Python 3.10+. Not on PyPI yet; pip installs straight from a GitHub tag, so `@v0.1.2` pins the version (changes per version: [CHANGELOG.md](CHANGELOG.md)). No git on the machine? `pip install https://github.com/GeunwooH/xlmerge-checksum/releases/download/v0.1.2/xlmerge_checksum-0.1.2-py3-none-any.whl`
+**Install:** Python 3.10+. Not on PyPI yet; pip installs straight from a GitHub tag, so `@v0.1.3` pins the version (changes per version: [CHANGELOG.md](CHANGELOG.md)). No git on the machine? `pip install https://github.com/GeunwooH/xlmerge-checksum/releases/download/v0.1.3/xlmerge_checksum-0.1.3-py3-none-any.whl`
 
 - Reads `.csv/.tsv/.txt/.xlsx/.xlsm` files or folders. Detects the delimiter and encoding per file (UTF-8, CP949 or UTF-16 with a BOM), including Excel’s tab-separated Unicode Text exports.
 - Maps different header names to one column with `rules.json` (`columns`; an alias may use `*`, e.g. `"*_계"` for monthly headers like `2026년01월_계`), converts numbers like `1,234`, `(5,000)`, `7500원` and dates.
@@ -162,7 +164,7 @@ xlmerge 결과.xlsx a.csv b.csv --dedupe-on 주문번호  # 주문번호가 같�
 - The `검산` sheet lists, per source: rows read, duplicates removed, rows kept, and for each numeric column the source total, duplicate total and merged total. It then re-reads the saved merged sheet and checks `source - duplicates == merged` for the row count and every numeric total (decimal arithmetic). Exit code 1 if any check fails.
 
 ```bash
-pip install "git+https://github.com/GeunwooH/xlmerge-checksum@v0.1.2"
+pip install "git+https://github.com/GeunwooH/xlmerge-checksum@v0.1.3"
 xlmerge out.xlsx examples/pop-2022.csv examples/pop-2023-cp949.csv examples/pop-2024.csv --rules examples/rules.json
 # out.xlsx: rows_in=19 duplicates=1 rows_out=18 needs_check=0 check_ok=2/2
 ```
@@ -172,6 +174,8 @@ Example data: World Bank population (SP.POP.TOTL) for six countries, 2022–2024
 Real public-data case: 12 monthly CSVs of Korean birth registrations by province, downloaded as-is (CP949, column names change every month), merged with one rules file: 211 rows, 4/4 checks OK. Inputs, rules and result: [portfolio case H](https://geunwooh.github.io/data-portfolio/#h). How the checksum sheet works and where an OK can still hide a mistake (English): [A checksum sheet for PDF-to-Excel and CSV merges](https://dev.to/geunwooh/a-checksum-sheet-for-pdf-to-excel-and-csv-merges-5fbg).
 
 Encoding detection check (2026-12-21): 18 CSVs downloaded from data.go.kr (16 CP949, 2 UTF-8; largest 22 MB, 227,102 rows) were all detected correctly. Worked example with mixed encodings: [csv-korean-encoding-merge](https://geunwooh.github.io/data-portfolio/csv-korean-encoding-merge.html) (Korean, English summary at the end). Plain pandas version without this tool (Korean): [velog post](https://velog.io/@geunwooh/CSV-%EC%97%AC%EB%9F%AC-%EA%B0%9C-%ED%95%A9%EC%B9%A0-%EB%95%8C-%ED%95%9C%EA%B8%80-%EA%B9%A8%EC%A7%90-%ED%8C%8C%EC%9D%BC%EB%A7%88%EB%8B%A4-%EC%9D%B8%EC%BD%94%EB%94%A9%EC%9D%B4-%EB%8B%A4%EB%A5%BC-%EB%95%8C-pandas%EB%A1%9C-%ED%95%A9%EC%B9%98%EB%8A%94-%EB%B2%95).
+
+Public CSV check (2026-12-21): 10 CP949 CSVs from data.go.kr, each re-checked against an independent read; one failure in v0.1.2 (a count column with `-` for "none" was read as text) is fixed in v0.1.3. Per-file results: [ACCURACY.md](ACCURACY.md).
 
 Related tool by the same author: [pdf2xlsx-checksum](https://github.com/GeunwooH/pdf2xlsx-checksum) (PDF tables to Excel with a checksum sheet).
 
