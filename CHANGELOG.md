@@ -4,6 +4,7 @@
 
 ## [Unreleased]
 ### Added
+- 회귀 검사 `tests/regression/check.py`: 입력 13가지(공공데이터포털 CSV 7개, 예제, 합성 파일)를 직전 릴리스 태그와 지금 코드로 합쳐 셀 하나라도 다르면 실패합니다. PR마다 CI에서 돕니다(#8).
 - 한/영 기여 안내 `CONTRIBUTING.md`를 추가했습니다. 브라우저 합치기 페이지와 명령줄 결과를 비교하는 절차와 `tools/compare_xlsx.py`를 넣었습니다.
 
 ## [0.1.6] - 2026-12-21
