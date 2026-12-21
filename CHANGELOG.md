@@ -3,6 +3,8 @@
 이 프로젝트의 버전별 변경 사항입니다. 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따릅니다. 모든 버전은 PyPI가 아니라 GitHub 태그로 배포됩니다: `pip install "git+https://github.com/GeunwooH/xlmerge-checksum@<태그>"`.
 
 ## [Unreleased]
+### Fixed
+- `--rules`에 없는 파일을 주면 traceback 대신 입력 파일이 없을 때와 같은 "파일이 없습니다" 오류(종료 코드 2)를 냅니다. `--lang en`이면 영어로 나옵니다. A missing `--rules` file is reported as an input error (#13, #14, thanks @GodBoii).
 
 ## [0.1.7] - 2026-12-21
 ### Changed
