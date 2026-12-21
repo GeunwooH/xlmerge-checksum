@@ -64,7 +64,7 @@ xlmerge 결과.xlsx a.csv b.csv --dedupe-on 주문번호  # 주문번호가 같�
 | `--rules` | 규칙 JSON 파일. 아래 예 참고. |
 | `--dedupe-on` | 중복을 판단할 열(쉼표로 구분). 기본은 모든 열. |
 | `--no-dedupe` | 중복 행을 지우지 않습니다. |
-| `--lang ko` / `--lang en` | 시트 이름, 도구가 붙이는 머리글과 확인 메시지의 언어를 고릅니다. 기본값은 한국어(`ko`)입니다. 원본과 규칙 파일의 열 이름은 그대로 둡니다. |
+| `--lang ko` / `--lang en` | 시트 이름, 도구가 붙이는 머리글, 확인 메시지와 명령줄 입력 오류의 언어를 고릅니다. 기본값은 한국어(`ko`)입니다. 원본과 규칙 파일의 열 이름은 그대로 둡니다. |
 | `--json` | 검산 결과를 JSON으로 출력합니다. |
 
 실행이 끝나면 다음처럼 출력합니다. 검산이 하나라도 어긋나면 종료 코드 1, 입력 문제는 2입니다.
@@ -171,7 +171,7 @@ xlmerge out.xlsx examples/pop-2022.csv examples/pop-2023-cp949.csv examples/pop-
 # out.xlsx: rows_in=19 duplicates=1 rows_out=18 needs_check=0 check_ok=2/2
 ```
 
-**Workbook language** — Add `--lang en` to the example command (v0.1.6+) to get `Merged`, `Checksum`, `Duplicates` and `Summary_연도` sheets with English headers and review notes. Column names from your files and rules stay unchanged. Omit the flag or use `--lang ko` for Korean.
+**Workbook and CLI language** — Add `--lang en` to the example command (v0.1.6+) to get `Merged`, `Checksum`, `Duplicates` and `Summary_연도` sheets with English headers and review notes. Input errors and checksum summaries are also shown in English. Column names from your files and rules stay unchanged. Omit the flag or use `--lang ko` for Korean.
 
 Example data: World Bank population (SP.POP.TOTL) for six countries, 2022–2024; the 2023 file is CP949 with Korean headers and one duplicate row.
 

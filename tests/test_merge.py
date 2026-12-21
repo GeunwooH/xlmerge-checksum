@@ -194,6 +194,15 @@ def test_bad_input_exits_2_with_message(tmp_path, content, message):
     assert message in run.stderr
 
 
+def test_english_header_only_error(tmp_path):
+    src = tmp_path / "header.csv"
+    src.write_text("a,b\n", encoding="utf-8")
+    run = cli(tmp_path / "o.xlsx", src, "--lang", "en")
+    assert run.returncode == 2
+    assert "xlmerge: error: No rows to read" in run.stderr
+    assert src.name in run.stderr
+
+
 def test_lone_dash_keeps_number_column(tmp_path):
     # Public CSVs (e.g. data.go.kr subway toilets) write "none" as "  -  " inside count columns.
     src = tmp_path / "toilets.csv"
