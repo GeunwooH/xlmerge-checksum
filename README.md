@@ -136,6 +136,7 @@ xlmerge 결과.xlsx a.csv b.csv --dedupe-on 주문번호  # 주문번호가 같�
 ```bash
 .venv/bin/pip install pytest
 .venv/bin/python -m pytest -q
+.venv/bin/python tests/regression/check.py   # 직전 릴리스와 결과 셀 비교 / compare with the previous release
 ```
 
 테스트는 손으로 센 합계와 비교합니다(`tests/data`의 합성 매출 파일 4개: UTF-8 CSV, CP949 탭 구분, 엑셀, UTF-16 탭 구분). 중복 제거, CP949 읽기, 열 이름 맞춤, 괄호 음수, 검산 다시 세기를 하나씩 망가뜨리면 테스트가 실패하는 것을 확인했습니다.
