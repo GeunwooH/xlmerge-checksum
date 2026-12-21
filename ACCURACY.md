@@ -27,6 +27,10 @@
 
 열 구성이 모두 다른 위 10개를 한 번에 넣으면(규칙 없음), 열 81개짜리 표 하나에 5,275행을 읽어 중복 1행을 빼고 5,274행이 남았고 검산은 82/82 `OK`였습니다. 원본을 따로 읽어 파일별 행 수와 숫자 열 합계를 대조한 결과 어긋난 곳이 0곳이었습니다. 합치기 페이지에서는 6.0초가 걸렸고, 내려받은 엑셀은 명령줄 결과와 셀 72,525개가 모두 같았습니다. 열 이름이 서로 다른 자료를 맞추려면 규칙 파일(`columns`)을 쓰세요.
 
+### 파일마다 합계 행이 있는 경우 (v0.1.4)
+
+지점 파일 맨 아래에 `합계 3,000` 행이 있으면 v0.1.3까지는 이 행도 데이터로 합쳐 금액이 6,000이 되었고, 검산은 원본(6,000)과 취합(6,000)이 같아 `OK`였습니다. 검산은 "합치면서 잃거나 두 번 센 행이 없는가"를 보는 것이라 원본 안의 합계 행은 잡지 못합니다. v0.1.4는 첫 글자 칸이 `합계`·`소계`·`총계`·`계`·`Total`인 행을 `확인 필요`로 표시합니다(지우지는 않음). 위 공개 CSV 10개에서는 표시가 0건이었고, 결과는 v0.1.3과 같았습니다. 엑셀에서 한 번도 저장하지 않은 `=SUM()` 합계 행은 값이 비어 있어 합계에 들어가지 않습니다.
+
 ## 실패한 입력에서 나오는 안내 (v0.1.3)
 
 | 입력 | 명령줄 | 합치기 페이지 |
@@ -40,4 +44,4 @@
 
 # Accuracy log (English summary)
 
-10 public CP949 CSVs from data.go.kr, merged one at a time and re-checked against an independent `csv`-module read (count and sum of every mostly-numeric column). 9 passed with v0.1.2. One failed: a subway-toilet CSV wrote "none" as `-` in 3 of 304 cells of a count column, so v0.1.2 treated the whole column as text and left its sum (1,478) out of the checksum, while the checksum sheet still said `OK`. v0.1.3 ignores lone dashes when deciding a column type; all 10 pass, and the browser page gives the same workbook as the CLI for all 10, one at a time and all at once (5,274 rows, 82/82 checks, 72,525 identical cells). v0.1.3 also stops treating an empty or header-only file as a successful merge.
+10 public CP949 CSVs from data.go.kr, merged one at a time and re-checked against an independent `csv`-module read (count and sum of every mostly-numeric column). 9 passed with v0.1.2. One failed: a subway-toilet CSV wrote "none" as `-` in 3 of 304 cells of a count column, so v0.1.2 treated the whole column as text and left its sum (1,478) out of the checksum, while the checksum sheet still said `OK`. v0.1.3 ignores lone dashes when deciding a column type; all 10 pass, and the browser page gives the same workbook as the CLI for all 10, one at a time and all at once (5,274 rows, 82/82 checks, 72,525 identical cells). v0.1.3 also stops treating an empty or header-only file as a successful merge. v0.1.4 flags per-file total rows (`합계`, `소계`, `Total`, ...) for review, since stacking files would count them twice while the checksum still says `OK`; none were flagged in the 10 public CSVs.
