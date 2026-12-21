@@ -6,7 +6,7 @@ abstract: "Merges many Excel and CSV files (UTF-8 or CP949) into one workbook, m
 authors:
   - alias: GeunwooH
     website: "https://github.com/GeunwooH"
-version: "0.1.5"
+version: "0.1.6"
 date-released: "2026-12-21"
 license: MIT
 repository-code: "https://github.com/GeunwooH/xlmerge-checksum"

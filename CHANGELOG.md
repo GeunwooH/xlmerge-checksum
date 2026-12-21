@@ -4,7 +4,11 @@
 
 ## [Unreleased]
 ### Added
-- 한/영 기여 안내 `CONTRIBUTING.md`를 추가했습니다.
+- 한/영 기여 안내 `CONTRIBUTING.md`를 추가했습니다. 브라우저 합치기 페이지와 명령줄 결과를 비교하는 절차와 `tools/compare_xlsx.py`를 넣었습니다.
+
+## [0.1.6] - 2026-12-21
+### Added
+- `--lang en`(파이썬에서는 `merge(..., lang="en")`)으로 시트 이름, 도구가 붙이는 머리글, 검산 항목, 확인 메시지를 영어로 씁니다. 기본값은 한국어이고 출력은 v0.1.5와 셀 하나까지 같습니다. 원본과 규칙 파일의 열 이름은 그대로 둡니다. v0.1.4·v0.1.5에서 생긴 `합계 행일 수 있음`, `제목 줄 건너뜀` 문구도 영어로 나옵니다. English workbook labels with `--lang en` (#4, #5, thanks @kumailx051).
 
 ## [0.1.5] - 2026-12-21
 ### Added
