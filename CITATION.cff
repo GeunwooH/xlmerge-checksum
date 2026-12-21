@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "xlmerge-checksum"
+abstract: "Merges many Excel and CSV files (UTF-8 or CP949) into one workbook, maps differing column names, removes duplicates and adds a checksum sheet that re-reads the saved result and checks source minus duplicates equals merged for row counts and numeric totals."
+authors:
+  - alias: GeunwooH
+    website: "https://github.com/GeunwooH"
+version: "0.1.1"
+date-released: "2026-12-21"
+license: MIT
+repository-code: "https://github.com/GeunwooH/xlmerge-checksum"
+url: "https://github.com/GeunwooH/xlmerge-checksum"
+keywords:
+  - excel
+  - csv
+  - xlsx
+  - merge
+  - cp949
+  - korean
+  - data-cleaning

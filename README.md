@@ -8,6 +8,14 @@
 
 같은 사람이 만든 도구: [pdf2xlsx-checksum](https://github.com/GeunwooH/pdf2xlsx-checksum) (PDF 표 → 엑셀 + 검산 시트)
 
+## 누구를 위한 도구인가요
+
+- 지점·월·담당자별로 따로 받은 엑셀·CSV를 매달 한 파일로 복사해 붙이는 사무·회계 담당자
+- 공공데이터포털처럼 CP949와 UTF-8 CSV가 섞여 있어 엑셀로 열면 한글이 깨지는 파일을 합쳐야 하는 사람
+- 합친 뒤 "빠진 행이나 두 번 들어간 행이 없나"를 증명해야 하는 사람: `검산` 시트가 원본별 행 수와 숫자 합계를 다시 세어 원본 - 중복 = 취합을 확인합니다.
+
+이럴 때는 맞지 않습니다: 옛 `.xls` 파일, 머리글 위에 제목 줄이 여러 개 있는 서식, 계산이 저장되지 않은 수식(아래 [한계](#한계)를 보세요).
+
 ## 무엇을 하나요
 
 - `.csv` `.tsv` `.txt` `.xlsx` `.xlsm` 파일, 또는 그 파일이 든 폴더를 받아 `취합` 시트 하나로 이어 붙입니다. 엑셀 파일은 모든 시트를 읽습니다.
@@ -20,7 +28,7 @@
 
 ## 설치
 
-파이썬 3.10 이상과 openpyxl만 있으면 됩니다.
+파이썬 3.10 이상과 openpyxl만 있으면 됩니다. 아직 PyPI에는 올리지 않았고, GitHub 태그에서 바로 설치합니다. `@v0.1.1`처럼 태그를 붙이면 같은 버전이 설치되고, 버전별 변경 사항은 [CHANGELOG.md](CHANGELOG.md)에 있습니다.
 
 ```bash
 pip install "git+https://github.com/GeunwooH/xlmerge-checksum@v0.1.1"
@@ -132,6 +140,10 @@ xlmerge 결과.xlsx a.csv b.csv --dedupe-on 주문번호  # 주문번호가 같�
 `xlmerge` merges many Excel/CSV files into one workbook and adds a **checksum sheet (`검산`)** that proves the merge kept every number.
 
 **Try it without installing:** the [browser demo](https://geunwooh.github.io/data-portfolio/merge/) runs the same code in your browser (Pyodide). Files never leave your machine. A one-click button merges the public example below.
+
+**Who is this for:** office and accounting staff who paste monthly or per-branch Excel/CSV files into one sheet by hand; anyone merging Korean public-data CSVs where CP949 and UTF-8 files are mixed and Excel shows broken Hangul; anyone who has to show that no row was lost or counted twice (the `검산` sheet re-counts rows and numeric totals per source). Not a fit: old `.xls` files, layouts with several title rows above the header, formulas that were never calculated and saved.
+
+**Install:** Python 3.10+. Not on PyPI yet; pip installs straight from a GitHub tag, so `@v0.1.1` pins the version (changes per version: [CHANGELOG.md](CHANGELOG.md)).
 
 - Reads `.csv/.tsv/.txt/.xlsx/.xlsm` files or folders; detects UTF-8 vs CP949 and the delimiter per file.
 - Maps different header names to one column with `rules.json` (`columns`; an alias may use `*`, e.g. `"*_계"` for monthly headers like `2026년01월_계`), converts numbers like `1,234`, `(5,000)`, `7500원` and dates.

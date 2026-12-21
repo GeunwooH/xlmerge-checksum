@@ -1,0 +1,20 @@
+# Changelog
+
+이 프로젝트의 버전별 변경 사항입니다. 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따릅니다. 모든 버전은 PyPI가 아니라 GitHub 태그로 배포됩니다: `pip install "git+https://github.com/GeunwooH/xlmerge-checksum@<태그>"`.
+
+## [Unreleased]
+### Added
+- README에 "누구를 위한 도구인가요 / Who is this for" 절과 GitHub 태그 설치 안내를 추가했습니다.
+- `CITATION.cff`와 이 `CHANGELOG.md`를 추가했습니다.
+
+## [0.1.1] - 2026-12-21
+### Added
+- 열 이름 규칙의 별칭에 `*`를 쓸 수 있습니다. 달마다 바뀌는 `2026년01월_계` 같은 머리글을 규칙 하나로 맞춥니다(테스트 포함).
+
+## [0.1.0] - 2026-12-21
+### Added
+- 첫 공개: 여러 엑셀·CSV(UTF-8, CP949)를 `취합` 시트로 합치고, 열 이름 맞춤, 중복 제거(`중복` 시트), `확인 필요` 표시, 저장한 결과를 다시 읽어 원본 - 중복 = 취합을 확인하는 `검산` 시트를 만듭니다. `xlmerge` 명령, ubuntu·windows CI.
+
+[Unreleased]: https://github.com/GeunwooH/xlmerge-checksum/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/GeunwooH/xlmerge-checksum/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/GeunwooH/xlmerge-checksum/releases/tag/v0.1.0
