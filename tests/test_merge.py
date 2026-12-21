@@ -194,6 +194,19 @@ def test_bad_input_exits_2_with_message(tmp_path, content, message):
     assert message in run.stderr
 
 
+@pytest.mark.parametrize("lang_args, message", [
+    ((), "xlmerge: 오류: {}: 파일이 없습니다"),
+    (("--lang", "en"), "xlmerge: error: {}: file not found"),
+])
+def test_missing_rules_exits_2_with_message(tmp_path, lang_args, message):
+    out = tmp_path / "o.xlsx"
+    rules = tmp_path / "missing.json"
+    run = cli(out, DATA / "a-shop.csv", "--rules", rules, *lang_args)
+    assert run.returncode == 2
+    assert run.stderr.strip() == message.format(rules)
+    assert not out.exists()
+
+
 def test_english_header_only_error(tmp_path):
     src = tmp_path / "header.csv"
     src.write_text("a,b\n", encoding="utf-8")

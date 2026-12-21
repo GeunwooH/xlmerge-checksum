@@ -300,6 +300,8 @@ def load_rules(rules, *, lang="ko"):
     if isinstance(rules, (str, Path)):
         try:
             rules = json.loads(Path(rules).read_text(encoding="utf-8-sig"))
+        except FileNotFoundError as e:
+            raise InputError(MESSAGES[lang]["missing"].format(rules)) from e
         except json.JSONDecodeError as e:
             raise InputError(MESSAGES[lang]["json"].format(e)) from e
     if not isinstance(rules, dict):
