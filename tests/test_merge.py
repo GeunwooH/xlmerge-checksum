@@ -89,6 +89,19 @@ def test_public_example_cli(tmp_path):
     assert sheet_rows(out, "요약_연도")[1:] == [("2022", 6, 2105827330), ("2023", 6, 2107333786), ("2024", 6, 2109209512)]
 
 
+def test_wildcard_aliases_map_month_columns(tmp_path):
+    # Monthly public CSVs name the same column "2026년01월_계", "2026년02월_계", ...
+    for month, total in (("01", "1,200"), ("02", "1,300")):
+        (tmp_path / f"m{month}.csv").write_text(
+            f'행정구역,2026년{month}월_남자,2026년{month}월_계\n서울,600,"{total}"\n', encoding="utf-8")
+    out = tmp_path / "out.xlsx"
+    rep = xlmerge.merge([tmp_path / "m01.csv", tmp_path / "m02.csv"], out,
+                        rules={"columns": {"행정구역": [], "남자": ["*_남자"], "계": ["*_계"]}, "sum": ["계"]})
+    assert rep["unmapped"] == {}
+    assert sheet_rows(out, "취합")[1:] == [("서울", 600, 1200, "m01.csv", 2, None), ("서울", 600, 1300, "m02.csv", 2, None)]
+    assert rep["check_ok"] == rep["check_total"]
+
+
 def test_without_rules_columns_union_and_whole_row_dedupe(tmp_path):
     (tmp_path / "x.csv").write_text("코드,이름,금액\n001,가,1000\n002,나,2000\n", encoding="utf-8")
     (tmp_path / "y.csv").write_bytes("코드,금액,비고\n002,2000,\n001,1000,메모\n".encode("cp949"))

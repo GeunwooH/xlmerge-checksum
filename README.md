@@ -23,7 +23,7 @@
 파이썬 3.10 이상과 openpyxl만 있으면 됩니다.
 
 ```bash
-pip install "git+https://github.com/GeunwooH/xlmerge-checksum@v0.1.0"
+pip install "git+https://github.com/GeunwooH/xlmerge-checksum@v0.1.1"
 xlmerge 결과.xlsx 1월.csv 2월.csv 3월.xlsx
 ```
 
@@ -77,7 +77,7 @@ xlmerge 결과.xlsx a.csv b.csv --dedupe-on 주문번호  # 주문번호가 같�
 
 | 키 | 뜻 |
 |---|---|
-| `columns` | 최종 열 이름과 그 별칭. 이 키가 있으면 여기 적은 열만 남기고 나머지는 검산 시트의 `매핑 안 된 열`에 적습니다. 공백·밑줄·괄호와 대소문자는 무시하고 비교합니다. |
+| `columns` | 최종 열 이름과 그 별칭. 이 키가 있으면 여기 적은 열만 남기고 나머지는 검산 시트의 `매핑 안 된 열`에 적습니다. 공백·밑줄·괄호와 대소문자는 무시하고 비교합니다. 별칭에 `*`를 쓰면 여러 이름에 한꺼번에 맞춥니다(예: 달마다 바뀌는 `2026년01월_계`, `2026년02월_계`에는 `"*_계"`). |
 | `types` | `number`, `date`, `text`. 적지 않은 열은 모든 값이 숫자일 때 숫자로 봅니다. |
 | `required` | 비어 있으면 `확인 필요`로 표시할 열 |
 | `dedupe_on` | 중복 기준 열 |
@@ -132,13 +132,13 @@ xlmerge 결과.xlsx a.csv b.csv --dedupe-on 주문번호  # 주문번호가 같�
 **Try it without installing:** the [browser demo](https://geunwooh.github.io/data-portfolio/merge/) runs the same code in your browser (Pyodide). Files never leave your machine. A one-click button merges the public example below.
 
 - Reads `.csv/.tsv/.txt/.xlsx/.xlsm` files or folders; detects UTF-8 vs CP949 and the delimiter per file.
-- Maps different header names to one column with `rules.json` (`columns`), converts numbers like `1,234`, `(5,000)`, `7500원` and dates.
+- Maps different header names to one column with `rules.json` (`columns`; an alias may use `*`, e.g. `"*_계"` for monthly headers like `2026년01월_계`), converts numbers like `1,234`, `(5,000)`, `7500원` and dates.
 - Removes duplicate rows (all columns by default, or `--dedupe-on`) and moves them to a `중복` sheet with a pointer to the kept row.
 - Rows that fail conversion are kept and marked in `확인 필요` with the reason.
 - The `검산` sheet lists, per source: rows read, duplicates removed, rows kept, and for each numeric column the source total, duplicate total and merged total. It then re-reads the saved merged sheet and checks `source - duplicates == merged` for the row count and every numeric total (decimal arithmetic). Exit code 1 if any check fails.
 
 ```bash
-pip install "git+https://github.com/GeunwooH/xlmerge-checksum@v0.1.0"
+pip install "git+https://github.com/GeunwooH/xlmerge-checksum@v0.1.1"
 xlmerge out.xlsx examples/pop-2022.csv examples/pop-2023-cp949.csv examples/pop-2024.csv --rules examples/rules.json
 # out.xlsx: rows_in=19 duplicates=1 rows_out=18 needs_check=0 check_ok=2/2
 ```
