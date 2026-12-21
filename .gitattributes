@@ -1,0 +1,2 @@
+*.xlsx binary
+*.bat text eol=crlf

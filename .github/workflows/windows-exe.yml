@@ -82,7 +82,7 @@ jobs:
           Start-Sleep 4
           Shot shots/1-before.png
           $files = (Get-ChildItem "$demo\지역별 인구\*.csv" | ForEach-Object { "`"$($_.FullName)`"" }) -join " "
-          Start-Process cmd.exe -ArgumentList "/c", "`"$demo\drop-files-here.bat`" $files"
+          Start-Process cmd.exe -ArgumentList "/c `"`"$demo\drop-files-here.bat`" $files`""
           Start-Sleep 12
           Shot shots/2-console.png
           Get-Process explorer -ErrorAction SilentlyContinue | Stop-Process -Force
