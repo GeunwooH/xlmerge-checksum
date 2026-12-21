@@ -104,6 +104,37 @@ def test_public_example_cli(tmp_path):
     assert sheet_rows(out, "요약_연도")[1:] == [("2022", 6, 2105827330), ("2023", 6, 2107333786), ("2024", 6, 2109209512)]
 
 
+def test_public_example_english_labels(tmp_path):
+    out = tmp_path / "pop-en.xlsx"
+    run = cli(out, *sorted(EXAMPLES.glob("*.csv")), "--rules", EXAMPLES / "rules.json", "--lang", "en")
+    assert run.returncode == 0, run.stderr
+    assert "check_ok=2/2" in run.stdout
+    assert "인구: Source 7,733,080,628 - Duplicates 1,410,710,000 = Merged 6,322,370,628" in run.stdout
+
+    wb = openpyxl.load_workbook(out)
+    assert wb.sheetnames == ["Merged", "Checksum", "Duplicates", "Summary_연도"]
+    assert next(wb["Merged"].values) == (
+        "국가", "국가코드", "연도", "인구", "Source file", "Source row", "Needs check")
+    assert next(wb["Duplicates"].values)[-2:] == ("Kept source file", "Kept source row")
+    assert next(wb["Summary_연도"].values) == ("연도", "Count", "인구")
+    check = list(wb["Checksum"].values)
+    assert check[0] == ("Source", "Encoding", "Rows read", "Duplicates removed", "Rows kept",
+                        "Rows to check", "인구 source total", "인구 duplicate total", "인구 merged total")
+    assert check[4] == ("Total", None, 19, 1, 18, 0, 7733080628, 1410710000, 6322370628)
+    assert [row[:4] for row in check if row[3] == "OK"] == [
+        ("Row count", 18, 18, "OK"), ("인구 total", 6322370628, 6322370628, "OK")]
+
+
+def test_english_labels_keep_flagged_values(tmp_path):
+    out = tmp_path / "sales-en.xlsx"
+    rep = xlmerge.merge([DATA / "a-shop.csv", DATA / "b-pos-cp949.tsv"], out,
+                        rules=DATA / "sales-rules.json", lang="en")
+    assert rep["needs_check"] == 2
+    rows = sheet_rows(out, "Merged")
+    assert [(row[4], row[-1]) for row in rows[1:] if row[-1]] == [
+        ("abc", "금액 not a number: 'abc'"), (500, "날짜 missing value")]
+
+
 def test_wildcard_aliases_map_month_columns(tmp_path):
     # Monthly public CSVs name the same column "2026년01월_계", "2026년02월_계", ...
     for month, total in (("01", "1,200"), ("02", "1,300")):
