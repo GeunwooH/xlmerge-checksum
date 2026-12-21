@@ -3,6 +3,8 @@
 이 프로젝트의 버전별 변경 사항입니다. 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따릅니다. 모든 버전은 PyPI가 아니라 GitHub 태그로 배포됩니다: `pip install "git+https://github.com/GeunwooH/xlmerge-checksum@<태그>"`.
 
 ## [Unreleased]
+### Fixed
+- 행이 없는 파일(머리글 한 줄뿐인 CSV, 끌어다 놓은 폴더 안의 한 줄짜리 메모 .txt)의 첫 줄이 취합 시트의 새 열과 중복 기준이 되던 문제를 고쳤습니다. 이런 파일은 검산 시트에 0행으로만 남습니다. Windows 노트북에서 메모가 든 폴더를 `drop-files-here.bat`에 놓았을 때 "그냥 메모입니다" 열이 생긴 데서 찾았습니다.
 
 ## [0.1.8] - 2026-12-22
 ### Added

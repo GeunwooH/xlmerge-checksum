@@ -216,6 +216,16 @@ def test_english_header_only_error(tmp_path):
     assert src.name in run.stderr
 
 
+def test_file_without_rows_adds_no_columns(tmp_path):
+    # Dropping a folder that also holds a one-line note must not add the note text as a column.
+    (tmp_path / "1.csv").write_text("이름,금액\n가,1000\n", encoding="utf-8")
+    (tmp_path / "memo.txt").write_text("그냥 메모입니다\n", encoding="utf-8")
+    out = tmp_path / "o.xlsx"
+    xlmerge.merge([tmp_path / "1.csv", tmp_path / "memo.txt"], out)
+    assert sheet_rows(out, "취합")[0][:3] == ("이름", "금액", "원본 파일")
+    assert [r[0] for r in sheet_rows(out, "검산")[1:3]] == ["1.csv", "memo.txt"]
+
+
 def test_lone_dash_keeps_number_column(tmp_path):
     # Public CSVs (e.g. data.go.kr subway toilets) write "none" as "  -  " inside count columns.
     src = tmp_path / "toilets.csv"
