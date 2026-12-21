@@ -22,6 +22,7 @@ python3 -m venv .venv
 - 검산 결과(`OK`/`확인 필요`)는 이 도구의 약속입니다. 확신할 수 없는 값을 `OK`로 만드는 변경은 받지 않습니다.
 - README의 한국어·영어 설명을 함께 고쳐 주세요. 한쪽만 써도 괜찮고, 나머지는 제가 채웁니다.
 - CI(GitHub Actions)가 파이썬 3.10과 3.13에서 테스트를 돌립니다. 첫 PR은 제가 실행을 승인해야 돌기 시작합니다.
+- PR에서는 회귀 검사(`python tests/regression/check.py`)도 돕니다. `tests/regression/cases.json`의 입력 13가지(공공데이터포털 CSV 7개는 이용허락범위 제한 없음, 나머지는 예제와 합성 파일)를 직전 릴리스 태그의 `xlmerge.py`와 지금 코드로 합쳤 셀을 비교하고, 셀 하나라도 다르면 실패합니다. 기본 출력을 바꾸는 것이 목적인 PR이면 본문에 그렇다고 적어 주세요.
 
 ## 브라우저 합치기 페이지와 명령줄 결과 비교하기
 
@@ -57,6 +58,7 @@ Setup: Python 3.10+, then the commands above (`pip install -r requirements.txt p
 - Never turn an uncertain value into `OK` on the checksum sheet; that promise is the point of the tool.
 - Update the README in Korean and/or English; I can fill in the other language.
 - CI runs on Python 3.10 and 3.13; I approve the first run of a first-time contributor's PR.
+- Pull requests also run the regression check (`python tests/regression/check.py`): the 13 cases in `tests/regression/cases.json` (7 data.go.kr CSVs with no reuse restriction, plus examples and synthetic files) are merged by the latest release tag's `xlmerge.py` and by your code, and any cell difference fails the job. If changing the default output is the point of your PR, say so in the description.
 
 **Checking the browser merge page against the CLI.** The [browser merge page](https://geunwooh.github.io/data-portfolio/merge/) runs an unchanged copy of `xlmerge.py` in Pyodide (`merge/` in [GeunwooH/data-portfolio](https://github.com/GeunwooH/data-portfolio)), so the same files and rules must give the same workbook in both, cell for cell. If your PR changes merge results: copy your `xlmerge.py` into `data-portfolio/merge/`, serve that repo with `python3 -m http.server 8000`, merge at `http://localhost:8000/merge/` and download the result, merge the same files in the same order with the CLI, then run `python tools/compare_xlsx.py browser.xlsx cli.xlsx`. It compares sheet names, non-empty cells and merged ranges, prints differing cells and exits 1 on any difference. Put the input files and its output line (`diff=0`) in the PR description. New CLI flags may not be in the page yet, so compare without them.
 
