@@ -120,7 +120,7 @@ xlmerge 결과.xlsx a.csv b.csv --dedupe-on 주문번호  # 주문번호가 같�
 
 실제 공공 데이터 사례: 행정안전부 주민등록 인구통계에서 그대로 받은 시도별 월간 출생등록 CSV 12개(CP949, 열 이름이 "2026년01월_계"처럼 달마다 다름)를 규칙 파일 하나로 합쳤습니다. 211행, 검산 4/4 OK. 입력 zip·규칙·결과는 [포트폴리오 사례 H](https://geunwooh.github.io/data-portfolio/#h)에 있습니다.
 
-인코딩 감지 실측: 2026-12-21에 공공데이터포털에서 받은 CSV 18개(CP949 16개, UTF-8 2개, 가장 큰 파일 22MB·227,102행)를 넣었을 때 잘못 판정한 파일은 0개였습니다. CP949 3개와 UTF-8 1개가 섞인 약국 현황 CSV를 합친 예: [CSV 한글 깨짐: 인코딩이 섞인 CSV 합치기](https://geunwooh.github.io/data-portfolio/csv-korean-encoding-merge.html).
+인코딩 감지 실측: 2026-12-21에 공공데이터포털에서 받은 CSV 18개(CP949 16개, UTF-8 2개, 가장 큰 파일 22MB·227,102행)를 넣었을 때 잘못 판정한 파일은 0개였습니다. CP949 3개와 UTF-8 1개가 섞인 약국 현황 CSV를 합친 예: [CSV 한글 깨짐: 인코딩이 섞인 CSV 합치기](https://geunwooh.github.io/data-portfolio/csv-korean-encoding-merge.html). 도구 없이 pandas만으로 파일마다 인코딩을 골라 읽는 코드와 `latin1` 함정은 [velog 글](https://velog.io/@geunwooh/CSV-%EC%97%AC%EB%9F%AC-%EA%B0%9C-%ED%95%A9%EC%B9%A0-%EB%95%8C-%ED%95%9C%EA%B8%80-%EA%B9%A8%EC%A7%90-%ED%8C%8C%EC%9D%BC%EB%A7%88%EB%8B%A4-%EC%9D%B8%EC%BD%94%EB%94%A9%EC%9D%B4-%EB%8B%A4%EB%A5%BC-%EB%95%8C-pandas%EB%A1%9C-%ED%95%A9%EC%B9%98%EB%8A%94-%EB%B2%95)에 정리했습니다.
 
 ## 한계
 
@@ -169,7 +169,7 @@ Example data: World Bank population (SP.POP.TOTL) for six countries, 2022–2024
 
 Real public-data case: 12 monthly CSVs of Korean birth registrations by province, downloaded as-is (CP949, column names change every month), merged with one rules file: 211 rows, 4/4 checks OK. Inputs, rules and result: [portfolio case H](https://geunwooh.github.io/data-portfolio/#h).
 
-Encoding detection check (2026-12-21): 18 CSVs downloaded from data.go.kr (16 CP949, 2 UTF-8; largest 22 MB, 227,102 rows) were all detected correctly. Worked example with mixed encodings: [csv-korean-encoding-merge](https://geunwooh.github.io/data-portfolio/csv-korean-encoding-merge.html).
+Encoding detection check (2026-12-21): 18 CSVs downloaded from data.go.kr (16 CP949, 2 UTF-8; largest 22 MB, 227,102 rows) were all detected correctly. Worked example with mixed encodings: [csv-korean-encoding-merge](https://geunwooh.github.io/data-portfolio/csv-korean-encoding-merge.html). Plain pandas version without this tool (Korean): [velog post](https://velog.io/@geunwooh/CSV-%EC%97%AC%EB%9F%AC-%EA%B0%9C-%ED%95%A9%EC%B9%A0-%EB%95%8C-%ED%95%9C%EA%B8%80-%EA%B9%A8%EC%A7%90-%ED%8C%8C%EC%9D%BC%EB%A7%88%EB%8B%A4-%EC%9D%B8%EC%BD%94%EB%94%A9%EC%9D%B4-%EB%8B%A4%EB%A5%BC-%EB%95%8C-pandas%EB%A1%9C-%ED%95%A9%EC%B9%98%EB%8A%94-%EB%B2%95).
 
 Related tool by the same author: [pdf2xlsx-checksum](https://github.com/GeunwooH/pdf2xlsx-checksum) (PDF tables to Excel with a checksum sheet).
 
