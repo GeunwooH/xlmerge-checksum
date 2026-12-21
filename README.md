@@ -6,7 +6,7 @@
 
 **설치 없이 해 보기:** [브라우저 데모](https://geunwooh.github.io/data-portfolio/merge/)에 파일을 끌어다 놓으면 같은 코드가 브라우저 안(Pyodide)에서 돌아 검산 시트가 붙은 .xlsx를 내려받을 수 있습니다. 파일은 어떤 서버에도 올라가지 않습니다. 파일이 없어도 "공개 예제로 바로 합치기" 버튼 한 번으로 이 저장소의 예제 결과를 볼 수 있습니다.
 
-같은 사람이 만든 도구: [pdf2xlsx-checksum](https://github.com/GeunwooH/pdf2xlsx-checksum) (PDF 표 → 엑셀 + 검산 시트)
+같은 사람이 만든 도구: [pdf2xlsx-checksum](https://github.com/GeunwooH/pdf2xlsx-checksum) (PDF 표 → 엑셀 + 검산 시트), [webxl-checksum](https://github.com/GeunwooH/webxl-checksum) (공개 웹 표 → 엑셀 + 검산 시트, robots.txt 준수)
 
 ## 누구를 위한 도구인가요
 
@@ -185,7 +185,7 @@ Encoding detection check (2026-12-21): 18 CSVs downloaded from data.go.kr (16 CP
 
 Public CSV check (2026-12-21): 10 CP949 CSVs from data.go.kr, each re-checked against an independent read; one failure in v0.1.2 (a count column with `-` for "none" was read as text) is fixed in v0.1.3. Per-file results: [ACCURACY.md](ACCURACY.md).
 
-Related tool by the same author: [pdf2xlsx-checksum](https://github.com/GeunwooH/pdf2xlsx-checksum) (PDF tables to Excel with a checksum sheet).
+Related tool by the same author: [pdf2xlsx-checksum](https://github.com/GeunwooH/pdf2xlsx-checksum) (PDF tables to Excel with a checksum sheet) and [webxl-checksum](https://github.com/GeunwooH/webxl-checksum) (public web tables to Excel with a checksum sheet, robots.txt-respecting).
 
 Contributing: bug reports and fixes are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md) and the [good first issues](https://github.com/GeunwooH/xlmerge-checksum/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
 
