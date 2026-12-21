@@ -3,7 +3,10 @@
 이 프로젝트의 버전별 변경 사항입니다. 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따릅니다. 모든 버전은 PyPI가 아니라 GitHub 태그로 배포됩니다: `pip install "git+https://github.com/GeunwooH/xlmerge-checksum@<태그>"`.
 
 ## [Unreleased]
+
+## [0.1.2] - 2026-12-21
 ### Added
+- BOM이 있는 UTF-16 CSV·TXT(엑셀 "유니코드 텍스트" 저장, LE·BE)를 읽습니다. 검산 시트 인코딩 열에 `utf-16`으로 남습니다. 첫 외부 기여: @Sonike (#2, #1 해결).
 - README에 "누구를 위한 도구인가요 / Who is this for" 절과 GitHub 태그 설치 안내를 추가했습니다.
 - `CITATION.cff`와 이 `CHANGELOG.md`를 추가했습니다.
 - v0.1.1 릴리스에 wheel과 sdist 파일을 올렸습니다. git이 없는 PC에서도 wheel 주소로 설치할 수 있습니다.
@@ -16,6 +19,7 @@
 ### Added
 - 첫 공개: 여러 엑셀·CSV(UTF-8, CP949)를 `취합` 시트로 합치고, 열 이름 맞춤, 중복 제거(`중복` 시트), `확인 필요` 표시, 저장한 결과를 다시 읽어 원본 - 중복 = 취합을 확인하는 `검산` 시트를 만듭니다. `xlmerge` 명령, ubuntu·windows CI.
 
-[Unreleased]: https://github.com/GeunwooH/xlmerge-checksum/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/GeunwooH/xlmerge-checksum/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/GeunwooH/xlmerge-checksum/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/GeunwooH/xlmerge-checksum/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/GeunwooH/xlmerge-checksum/releases/tag/v0.1.0
