@@ -3,6 +3,8 @@
 이 프로젝트의 버전별 변경 사항입니다. 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따릅니다. 모든 버전은 PyPI가 아니라 GitHub 태그로 배포됩니다: `pip install "git+https://github.com/GeunwooH/xlmerge-checksum@<태그>"`.
 
 ## [Unreleased]
+### Added
+- 한/영 기여 안내 `CONTRIBUTING.md`를 추가했습니다.
 
 ## [0.1.2] - 2026-12-21
 ### Added
