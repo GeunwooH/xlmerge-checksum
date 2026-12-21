@@ -3,6 +3,9 @@
 이 프로젝트의 버전별 변경 사항입니다. 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따릅니다. 모든 버전은 PyPI가 아니라 GitHub 태그로 배포됩니다: `pip install "git+https://github.com/GeunwooH/xlmerge-checksum@<태그>"`.
 
 ## [Unreleased]
+### Changed
+- `--lang en`이면 명령줄 입력 오류(파일 없음, 형식, 인코딩, 빈 입력, 규칙 JSON·키, sum·group_by·중복 기준 열, OUT 확장자)와 `error:` 머리말도 영어로 나옵니다. 기본(한국어) 출력은 그대로입니다. English CLI input errors with `--lang en` (#7, #9, thanks @AAD0098).
+
 ### Added
 - 회귀 검사 `tests/regression/check.py`: 입력 13가지(공공데이터포털 CSV 7개, 예제, 합성 파일)를 직전 릴리스 태그와 지금 코드로 합쳐 셀 하나라도 다르면 실패합니다. PR마다 CI에서 돕니다(#8).
 - 한/영 기여 안내 `CONTRIBUTING.md`를 추가했습니다. 브라우저 합치기 페이지와 명령줄 결과를 비교하는 절차와 `tools/compare_xlsx.py`를 넣었습니다.
