@@ -22,7 +22,7 @@
 - 파일마다 글자 인코딩(UTF-8, CP949/EUC-KR, BOM이 있는 UTF-16)과 구분자(쉼표, 탭, 세미콜론, 세로줄)를 알아냅니다. 엑셀에서 "유니코드 텍스트"로 저장한 탭 구분 `.txt` 파일도 읽을 수 있습니다.
 - 규칙 파일(`rules.json`)로 파일마다 다른 열 이름을 한 이름으로 맞춥니다. 예: `업체명`, `고객` → `거래처`.
 - `1,234`, `(5,000)`, `△1,200`, `7500원`을 엑셀 숫자로 저장합니다. `001` 같은 코드는 글자로 둡니다. 날짜(`2026.11.20`, `2026년 1월 2일`, 엑셀 일련번호)를 날짜로 바꿉니다.
-- 중복 행(기본: 모든 열 값이 같은 행)은 처음 나온 것만 남기고 `중복` 시트로 옮깁니다. 어느 행과 겹쳤는지도 적습니다.
+- 중복 행(기본: 모든 열 값이 같은 행)은 처음 나온 것만 남기고 `중복` 시트로 옮깁니다. 어느 행과 겹쳤는지도 적습니다. 고유번호 열이 없는 자료는 값이 같아도 서로 다른 기록일 수 있습니다(날짜·지역·건수만 있는 사고 기록 1,449행에서 1,315행이 중복으로 빠짐). 이럴 때는 `--no-dedupe`나 `--dedupe-on 주문번호`처럼 기준 열을 정하세요.
 - 숫자로 바꿀 수 없는 값이나 필수 열이 빈 행은 지우지 않고 `확인 필요` 열에 이유를 적고 빨갛게 칠합니다.
 - 모든 행에 `원본 파일`과 `원본 행` 번호를 붙여, 엑셀에서 원본으로 바로 찾아갈 수 있습니다.
 
@@ -157,7 +157,7 @@ xlmerge 결과.xlsx a.csv b.csv --dedupe-on 주문번호  # 주문번호가 같�
 
 - Reads `.csv/.tsv/.txt/.xlsx/.xlsm` files or folders. Detects the delimiter and encoding per file (UTF-8, CP949 or UTF-16 with a BOM), including Excel’s tab-separated Unicode Text exports.
 - Maps different header names to one column with `rules.json` (`columns`; an alias may use `*`, e.g. `"*_계"` for monthly headers like `2026년01월_계`), converts numbers like `1,234`, `(5,000)`, `7500원` and dates.
-- Removes duplicate rows (all columns by default, or `--dedupe-on`) and moves them to a `중복` sheet with a pointer to the kept row.
+- Removes duplicate rows (all columns by default, or `--dedupe-on`) and moves them to a `중복` sheet with a pointer to the kept row. If your rows have no ID column, identical rows may be real separate records: merging two days of NYC Open Data crash records with only date, borough and counts removed 1,315 of 1,449 rows this way. Use `--no-dedupe` (all 1,449 rows, injured 362 + 430 = 792, 3/3 OK) or `--dedupe-on` with a real key.
 - Rows that fail conversion are kept and marked in `확인 필요` with the reason.
 - The `검산` sheet lists, per source: rows read, duplicates removed, rows kept, and for each numeric column the source total, duplicate total and merged total. It then re-reads the saved merged sheet and checks `source - duplicates == merged` for the row count and every numeric total (decimal arithmetic). Exit code 1 if any check fails.
 
