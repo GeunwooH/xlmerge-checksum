@@ -64,6 +64,8 @@ jobs:
           Get-Content "$name.zip.sha256"
       - name: Drop CSV files on the .bat and take screenshots for the guide
         shell: pwsh
+        env:
+          PYTHONIOENCODING: utf-8
         run: |
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
           function Shot($path) {
