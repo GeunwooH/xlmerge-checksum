@@ -151,6 +151,8 @@ def test_folder_input_skips_output_and_lock_files(tmp_path):
 @pytest.mark.parametrize("content, message", [
     (b"\xff\xfe\x00\x00broken", "인코딩"),
     (None, "파일이 없습니다"),
+    (b"", "읽을 행이 없습니다"),
+    ("역명,소변기수\n".encode("cp949"), "읽을 행이 없습니다"),
 ])
 def test_bad_input_exits_2_with_message(tmp_path, content, message):
     src = tmp_path / "bad.csv"
@@ -159,6 +161,18 @@ def test_bad_input_exits_2_with_message(tmp_path, content, message):
     run = cli(tmp_path / "o.xlsx", src)
     assert run.returncode == 2
     assert message in run.stderr
+
+
+def test_lone_dash_keeps_number_column(tmp_path):
+    # Public CSVs (e.g. data.go.kr subway toilets) write "none" as "  -  " inside count columns.
+    src = tmp_path / "toilets.csv"
+    src.write_bytes("역명,소변기수\n서울,5\n시청,  -  \n종각,1,200\n".replace("1,200", '"1,200"').encode("cp949"))
+    out = tmp_path / "o.xlsx"
+    rep = xlmerge.merge([src], out)
+    assert rep["sums"]["소변기수"]["after"] == 1205
+    rows = sheet_rows(out, "취합")
+    assert [r[1] for r in rows[1:]] == [5, "-", 1200]
+    assert rep["needs_check"] == 0
 
 
 def test_rules_reject_unknown_keys(tmp_path):
