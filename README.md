@@ -104,6 +104,8 @@ xlmerge 결과.xlsx a.csv b.csv --dedupe-on 주문번호  # 주문번호가 같�
 | pop-2024.csv | utf-8 | 6 | 0 | 6 | 2,109,209,512 | 0 | 2,109,209,512 |
 | 합계 | | 19 | 1 | 18 | 7,733,080,628 | 1,410,710,000 | 6,322,370,628 |
 
+실제 공공 데이터 사례: 행정안전부 주민등록 인구통계에서 그대로 받은 시도별 월간 출생등록 CSV 12개(CP949, 열 이름이 "2026년01월_계"처럼 달마다 다름)를 규칙 파일 하나로 합쳤습니다. 211행, 검산 4/4 OK. 입력 zip·규칙·결과는 [포트폴리오 사례 H](https://geunwooh.github.io/data-portfolio/#h)에 있습니다.
+
 ## 한계
 
 - 엑셀 수식 셀은 마지막으로 저장된 계산값을 읽습니다. 한 번도 엑셀에서 열어 저장하지 않은 수식은 빈 값이 됩니다.
@@ -142,6 +144,8 @@ xlmerge out.xlsx examples/pop-2022.csv examples/pop-2023-cp949.csv examples/pop-
 ```
 
 Example data: World Bank population (SP.POP.TOTL) for six countries, 2022–2024; the 2023 file is CP949 with Korean headers and one duplicate row.
+
+Real public-data case: 12 monthly CSVs of Korean birth registrations by province, downloaded as-is (CP949, column names change every month), merged with one rules file: 211 rows, 4/4 checks OK. Inputs, rules and result: [portfolio case H](https://geunwooh.github.io/data-portfolio/#h).
 
 Related tool by the same author: [pdf2xlsx-checksum](https://github.com/GeunwooH/pdf2xlsx-checksum) (PDF tables to Excel with a checksum sheet).
 
