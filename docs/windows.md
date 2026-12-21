@@ -30,4 +30,12 @@ Get-FileHash .\xlmerge-<버전>-windows-x64.zip -Algorithm SHA256
 
 exe는 GitHub Actions(windows-latest)가 이 저장소의 코드로 직접 만들었습니다. 같은 작업에서 회귀 시험 13가지를 exe로 돌려 Linux 명령줄 결과와 셀 하나까지 같은지 확인했습니다(`.github/workflows/windows-exe.yml`).
 
+## 깨끗한 Windows PC에서 확인한 결과 (v0.1.8, 2026-12-22)
+
+CI 러너가 아닌 개인 노트북(Windows 11, 파이썬 없이 exe만 사용)에서 한 번 더 확인했습니다.
+
+- 릴리스 페이지에서 `xlmerge-0.1.8-windows-x64.zip`과 `.sha256`을 `curl.exe`로 새로 내려받았습니다(다른 컴퓨터에서 복사하지 않음). `Get-FileHash` 값 `9C7C823B…B66924`가 `.sha256` 안 값과 같았습니다.
+- 회귀 시험 13가지 중 규칙 파일이 없는 11가지는 입력 파일을 `drop-files-here.bat`에 넘겨 합쳤고, `--rules`가 필요한 2가지(examples-pop, sales-four-formats)는 같은 폴더의 `xlmerge\xlmerge.exe`를 직접 실행했습니다. 13가지 모두 `합친결과.xlsx`가 생겼습니다.
+- 그 13개를 같은 태그(95df92f)의 명령줄 도구 결과, 그리고 릴리스 CI의 Linux 결과와 `tools/compare_xlsx.py`로 비교했습니다. 시트·셀·병합 범위 차이가 13/13 모두 0이었습니다(셀 15,602개).
+
 64비트 Windows 10/11용입니다.
