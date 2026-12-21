@@ -14,7 +14,7 @@
 - 공공데이터포털처럼 CP949와 UTF-8 CSV가 섞여 있어 엑셀로 열면 한글이 깨지는 파일을 합쳐야 하는 사람
 - 합친 뒤 "빠진 행이나 두 번 들어간 행이 없나"를 증명해야 하는 사람: `검산` 시트가 원본별 행 수와 숫자 합계를 다시 세어 원본 - 중복 = 취합을 확인합니다.
 
-이럴 때는 맞지 않습니다: 옛 `.xls` 파일, 머리글 위에 제목 줄이 여러 개 있는 서식, 계산이 저장되지 않은 수식(아래 [한계](#한계)를 보세요).
+이럴 때는 맞지 않습니다: 옛 `.xls` 파일, 제목과 머리글을 구분하기 어려운 서식, 계산이 저장되지 않은 수식(아래 [한계](#한계)를 보세요).
 
 ## 무엇을 하나요
 
@@ -28,17 +28,17 @@
 
 ## 설치
 
-파이썬 3.10 이상과 openpyxl만 있으면 됩니다. 아직 PyPI에는 올리지 않았고, GitHub 태그에서 바로 설치합니다. `@v0.1.3`처럼 태그를 붙이면 같은 버전이 설치되고, 버전별 변경 사항은 [CHANGELOG.md](CHANGELOG.md)에 있습니다.
+파이썬 3.10 이상과 openpyxl만 있으면 됩니다. 아직 PyPI에는 올리지 않았고, GitHub 태그에서 바로 설치합니다. `@v0.1.5`처럼 태그를 붙이면 같은 버전이 설치되고, 버전별 변경 사항은 [CHANGELOG.md](CHANGELOG.md)에 있습니다.
 
 ```bash
-pip install "git+https://github.com/GeunwooH/xlmerge-checksum@v0.1.3"
+pip install "git+https://github.com/GeunwooH/xlmerge-checksum@v0.1.5"
 xlmerge 결과.xlsx 1월.csv 2월.csv 3월.xlsx
 ```
 
 git이 없는 PC에서는 릴리스에 올려 둔 wheel 파일 주소로 설치합니다.
 
 ```bash
-pip install https://github.com/GeunwooH/xlmerge-checksum/releases/download/v0.1.3/xlmerge_checksum-0.1.3-py3-none-any.whl
+pip install https://github.com/GeunwooH/xlmerge-checksum/releases/download/v0.1.5/xlmerge_checksum-0.1.5-py3-none-any.whl
 ```
 
 clone해서 쓸 수도 있습니다.
@@ -128,7 +128,7 @@ xlmerge 결과.xlsx a.csv b.csv --dedupe-on 주문번호  # 주문번호가 같�
 ## 한계
 
 - 엑셀 수식 셀은 마지막으로 저장된 계산값을 읽습니다. 한 번도 엑셀에서 열어 저장하지 않은 수식은 빈 값이 됩니다.
-- 첫 비어 있지 않은 행을 머리글로 봅니다. 머리글 위에 제목 줄이 있는 파일은 그 줄을 지우고 넣으세요.
+- 첫 5개 비어 있지 않은 행 안에서 여러 칸의 머리글을 찾으면 앞의 한 칸짜리 제목을 건너뛰고, 검산 시트에 원본 행 번호를 남깁니다. 구분이 모호하면 첫 비어 있지 않은 행을 사용합니다.
 - `.xls`(옛 형식)는 읽지 않습니다. 엑셀에서 `.xlsx`로 다시 저장해 주세요.
 
 ## 개발
@@ -142,7 +142,7 @@ xlmerge 결과.xlsx a.csv b.csv --dedupe-on 주문번호  # 주문번호가 같�
 
 기여: 버그 신고와 수정 제안을 환영합니다. 개발 환경과 규칙은 [CONTRIBUTING.md](CONTRIBUTING.md)에 있고, 처음이라면 [good first issue](https://github.com/GeunwooH/xlmerge-checksum/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)부터 보세요. 첫 외부 기여(UTF-16 읽기, #2)는 v0.1.2에 들어갔습니다.
 
-감사: [@Sonike](https://github.com/Sonike) (BOM이 있는 UTF-16 CSV·TXT 읽기, [#2](https://github.com/GeunwooH/xlmerge-checksum/pull/2))
+감사: [@Sonike](https://github.com/Sonike) (BOM이 있는 UTF-16 CSV·TXT 읽기, [#2](https://github.com/GeunwooH/xlmerge-checksum/pull/2)), [@smrdhe](https://github.com/smrdhe) (머리글 위 제목 줄 건너뛰기, [#6](https://github.com/GeunwooH/xlmerge-checksum/pull/6))
 
 라이선스: MIT
 
@@ -154,9 +154,9 @@ xlmerge 결과.xlsx a.csv b.csv --dedupe-on 주문번호  # 주문번호가 같�
 
 **Try it without installing:** the [browser demo](https://geunwooh.github.io/data-portfolio/merge/) runs the same code in your browser (Pyodide). Files never leave your machine. A one-click button merges the public example below.
 
-**Who is this for:** office and accounting staff who paste monthly or per-branch Excel/CSV files into one sheet by hand; anyone merging Korean public-data CSVs where CP949 and UTF-8 files are mixed and Excel shows broken Hangul; anyone who has to show that no row was lost or counted twice (the `검산` sheet re-counts rows and numeric totals per source). Not a fit: old `.xls` files, layouts with several title rows above the header, formulas that were never calculated and saved.
+**Who is this for:** office and accounting staff who paste monthly or per-branch Excel/CSV files into one sheet by hand; anyone merging Korean public-data CSVs where CP949 and UTF-8 files are mixed and Excel shows broken Hangul; anyone who has to show that no row was lost or counted twice (the `검산` sheet re-counts rows and numeric totals per source). Not a fit: old `.xls` files, layouts whose title and header cannot be distinguished, formulas that were never calculated and saved.
 
-**Install:** Python 3.10+. Not on PyPI yet; pip installs straight from a GitHub tag, so `@v0.1.3` pins the version (changes per version: [CHANGELOG.md](CHANGELOG.md)). No git on the machine? `pip install https://github.com/GeunwooH/xlmerge-checksum/releases/download/v0.1.3/xlmerge_checksum-0.1.3-py3-none-any.whl`
+**Install:** Python 3.10+. Not on PyPI yet; pip installs straight from a GitHub tag, so `@v0.1.5` pins the version (changes per version: [CHANGELOG.md](CHANGELOG.md)). No git on the machine? `pip install https://github.com/GeunwooH/xlmerge-checksum/releases/download/v0.1.5/xlmerge_checksum-0.1.5-py3-none-any.whl`
 
 - Reads `.csv/.tsv/.txt/.xlsx/.xlsm` files or folders. Detects the delimiter and encoding per file (UTF-8, CP949 or UTF-16 with a BOM), including Excel’s tab-separated Unicode Text exports.
 - Maps different header names to one column with `rules.json` (`columns`; an alias may use `*`, e.g. `"*_계"` for monthly headers like `2026년01월_계`), converts numbers like `1,234`, `(5,000)`, `7500원` and dates.
@@ -165,7 +165,7 @@ xlmerge 결과.xlsx a.csv b.csv --dedupe-on 주문번호  # 주문번호가 같�
 - The `검산` sheet lists, per source: rows read, duplicates removed, rows kept, and for each numeric column the source total, duplicate total and merged total. It then re-reads the saved merged sheet and checks `source - duplicates == merged` for the row count and every numeric total (decimal arithmetic). Exit code 1 if any check fails.
 
 ```bash
-pip install "git+https://github.com/GeunwooH/xlmerge-checksum@v0.1.3"
+pip install "git+https://github.com/GeunwooH/xlmerge-checksum@v0.1.5"
 xlmerge out.xlsx examples/pop-2022.csv examples/pop-2023-cp949.csv examples/pop-2024.csv --rules examples/rules.json
 # out.xlsx: rows_in=19 duplicates=1 rows_out=18 needs_check=0 check_ok=2/2
 ```
@@ -184,6 +184,8 @@ Related tool by the same author: [pdf2xlsx-checksum](https://github.com/GeunwooH
 
 Contributing: bug reports and fixes are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md) and the [good first issues](https://github.com/GeunwooH/xlmerge-checksum/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
 
-Thanks: [@Sonike](https://github.com/Sonike) (reading UTF-16 CSV/TXT files with a BOM, [#2](https://github.com/GeunwooH/xlmerge-checksum/pull/2))
+Thanks: [@Sonike](https://github.com/Sonike) (reading UTF-16 CSV/TXT files with a BOM, [#2](https://github.com/GeunwooH/xlmerge-checksum/pull/2)), [@smrdhe](https://github.com/smrdhe) (skipping title lines above the header, [#6](https://github.com/GeunwooH/xlmerge-checksum/pull/6))
 
 License: MIT
+
+For files with a title above the header, xlmerge looks for a multi-cell header within the first five non-empty rows and records skipped source row numbers on the checksum sheet. When ambiguous, it keeps the first non-empty row.
