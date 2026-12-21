@@ -197,3 +197,39 @@ def test_rules_reject_unknown_keys(tmp_path):
 ])
 def test_to_number(raw, expected):
     assert xlmerge.to_number(raw)[0] == expected
+
+
+@pytest.mark.parametrize("kind", ["csv", "tsv", "xlsx"])
+def test_title_before_header_keeps_data_and_checksums(tmp_path, kind):
+    source = tmp_path / f"titled.{kind}"
+    rows = [("Monthly report",), (), ("vendor", "item", "amount"),
+            ("A", "pencil", 1000), ("B", "eraser", 2000)]
+    if kind == "xlsx":
+        wb = openpyxl.Workbook()
+        for row in rows:
+            wb.active.append(row)
+        wb.save(source)
+    else:
+        sep = "\t" if kind == "tsv" else ","
+        source.write_text("\n".join(sep.join(map(str, row)) for row in rows) + "\n", encoding="utf-8")
+
+    out = tmp_path / "out.xlsx"
+    report = xlmerge.merge([source], out)
+    assert report["rows_in"] == report["rows_out"] == 2
+    assert report["sums"]["amount"] == {"before": 3000, "duplicates": 0, "after": 3000}
+    assert report["check_ok"] == report["check_total"] == 2
+    combined = sheet_rows(out, "취합")
+    assert combined[0][:3] == ("vendor", "item", "amount")
+    assert [row[4] for row in combined[1:]] == [4, 5]
+    name = f"{source.name}:Sheet" if kind == "xlsx" else source.name
+    assert ("제목 줄 건너뜀", name, "1") in [row[:3] for row in sheet_rows(out, "검산")]
+
+
+def test_single_column_with_quoted_comma_stays_single_column(tmp_path):
+    source = tmp_path / "single.csv"
+    source.write_text('name\n"Smith, Jane"\n"Alex, Kim"\n', encoding="utf-8")
+    out = tmp_path / "out.xlsx"
+    report = xlmerge.merge([source], out)
+    assert report["rows_out"] == 2
+    assert [r[0] for r in sheet_rows(out, "취합")] == ["name", "Smith, Jane", "Alex, Kim"]
+    assert not any(r[0] == "제목 줄 건너뜀" for r in sheet_rows(out, "검산"))
