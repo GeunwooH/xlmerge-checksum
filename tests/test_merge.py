@@ -52,6 +52,21 @@ def test_sales_totals_match_hand_count(tmp_path):
     assert ("매핑 안 된 열", "c-store.xlsx:12월", "비고") in [r[:3] for r in check]
 
 
+def test_excel_unicode_text_with_utf8_csv(tmp_path):
+    out = tmp_path / "sales.xlsx"
+    rep = xlmerge.merge([DATA / "a-shop.csv", DATA / "d-unicode.txt"], out, rules=DATA / "sales-rules.json")
+    assert (rep["rows_in"], rep["duplicates"], rep["rows_out"]) == (6, 1, 5)
+    assert rep["sums"]["금액"]["after"] == 22500
+    assert rep["check_ok"] == rep["check_total"] == 3
+    assert sheet_rows(out, "검산")[2][:3] == ("d-unicode.txt", "utf-16", 2)
+    assert sheet_rows(out, "취합")[-1][1:5] == ("한빛상사", "지우개", 1, 2000)
+
+
+def test_utf16_big_endian_bom():
+    text = "이름,금액\n가,1000\n"
+    assert xlmerge.decode(b"\xfe\xff" + text.encode("utf-16-be"), "be.csv") == (text, "utf-16")
+
+
 def test_merged_sheet_keeps_values_and_flags_problems(tmp_path):
     out, _ = sales(tmp_path)
     rows = sheet_rows(out, "취합")

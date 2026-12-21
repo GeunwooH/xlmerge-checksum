@@ -19,7 +19,7 @@
 ## 무엇을 하나요
 
 - `.csv` `.tsv` `.txt` `.xlsx` `.xlsm` 파일, 또는 그 파일이 든 폴더를 받아 `취합` 시트 하나로 이어 붙입니다. 엑셀 파일은 모든 시트를 읽습니다.
-- CSV마다 글자 인코딩(UTF-8, CP949/EUC-KR)과 구분자(쉼표, 탭, 세미콜론, 세로줄)를 알아냅니다. 엑셀에서 "CSV로 저장"한 한글 파일도 그대로 넣으면 됩니다.
+- 파일마다 글자 인코딩(UTF-8, CP949/EUC-KR, BOM이 있는 UTF-16)과 구분자(쉼표, 탭, 세미콜론, 세로줄)를 알아냅니다. 엑셀에서 "유니코드 텍스트"로 저장한 탭 구분 `.txt` 파일도 읽을 수 있습니다.
 - 규칙 파일(`rules.json`)로 파일마다 다른 열 이름을 한 이름으로 맞춥니다. 예: `업체명`, `고객` → `거래처`.
 - `1,234`, `(5,000)`, `△1,200`, `7500원`을 엑셀 숫자로 저장합니다. `001` 같은 코드는 글자로 둡니다. 날짜(`2026.11.20`, `2026년 1월 2일`, 엑셀 일련번호)를 날짜로 바꿉니다.
 - 중복 행(기본: 모든 열 값이 같은 행)은 처음 나온 것만 남기고 `중복` 시트로 옮깁니다. 어느 행과 겹쳤는지도 적습니다.
@@ -135,7 +135,7 @@ xlmerge 결과.xlsx a.csv b.csv --dedupe-on 주문번호  # 주문번호가 같�
 .venv/bin/python -m pytest -q
 ```
 
-테스트는 손으로 센 합계와 비교합니다(`tests/data`의 합성 매출 파일 3개: UTF-8 CSV, CP949 탭 구분, 엑셀). 중복 제거, CP949 읽기, 열 이름 맞춤, 괄호 음수, 검산 다시 세기를 하나씩 망가뜨리면 테스트가 실패하는 것을 확인했습니다.
+테스트는 손으로 센 합계와 비교합니다(`tests/data`의 합성 매출 파일 4개: UTF-8 CSV, CP949 탭 구분, 엑셀, UTF-16 탭 구분). 중복 제거, CP949 읽기, 열 이름 맞춤, 괄호 음수, 검산 다시 세기를 하나씩 망가뜨리면 테스트가 실패하는 것을 확인했습니다.
 
 라이선스: MIT
 
@@ -151,7 +151,7 @@ xlmerge 결과.xlsx a.csv b.csv --dedupe-on 주문번호  # 주문번호가 같�
 
 **Install:** Python 3.10+. Not on PyPI yet; pip installs straight from a GitHub tag, so `@v0.1.1` pins the version (changes per version: [CHANGELOG.md](CHANGELOG.md)). No git on the machine? `pip install https://github.com/GeunwooH/xlmerge-checksum/releases/download/v0.1.1/xlmerge_checksum-0.1.1-py3-none-any.whl`
 
-- Reads `.csv/.tsv/.txt/.xlsx/.xlsm` files or folders; detects UTF-8 vs CP949 and the delimiter per file.
+- Reads `.csv/.tsv/.txt/.xlsx/.xlsm` files or folders. Detects the delimiter and encoding per file (UTF-8, CP949 or UTF-16 with a BOM), including Excel’s tab-separated Unicode Text exports.
 - Maps different header names to one column with `rules.json` (`columns`; an alias may use `*`, e.g. `"*_계"` for monthly headers like `2026년01월_계`), converts numbers like `1,234`, `(5,000)`, `7500원` and dates.
 - Removes duplicate rows (all columns by default, or `--dedupe-on`) and moves them to a `중복` sheet with a pointer to the kept row.
 - Rows that fail conversion are kept and marked in `확인 필요` with the reason.
