@@ -169,7 +169,7 @@ xlmerge out.xlsx examples/pop-2022.csv examples/pop-2023-cp949.csv examples/pop-
 
 Example data: World Bank population (SP.POP.TOTL) for six countries, 2022–2024; the 2023 file is CP949 with Korean headers and one duplicate row.
 
-Real public-data case: 12 monthly CSVs of Korean birth registrations by province, downloaded as-is (CP949, column names change every month), merged with one rules file: 211 rows, 4/4 checks OK. Inputs, rules and result: [portfolio case H](https://geunwooh.github.io/data-portfolio/#h).
+Real public-data case: 12 monthly CSVs of Korean birth registrations by province, downloaded as-is (CP949, column names change every month), merged with one rules file: 211 rows, 4/4 checks OK. Inputs, rules and result: [portfolio case H](https://geunwooh.github.io/data-portfolio/#h). How the checksum sheet works and where an OK can still hide a mistake (English): [A checksum sheet for PDF-to-Excel and CSV merges](https://dev.to/geunwooh/a-checksum-sheet-for-pdf-to-excel-and-csv-merges-5fbg).
 
 Encoding detection check (2026-12-21): 18 CSVs downloaded from data.go.kr (16 CP949, 2 UTF-8; largest 22 MB, 227,102 rows) were all detected correctly. Worked example with mixed encodings: [csv-korean-encoding-merge](https://geunwooh.github.io/data-portfolio/csv-korean-encoding-merge.html). Plain pandas version without this tool (Korean): [velog post](https://velog.io/@geunwooh/CSV-%EC%97%AC%EB%9F%AC-%EA%B0%9C-%ED%95%A9%EC%B9%A0-%EB%95%8C-%ED%95%9C%EA%B8%80-%EA%B9%A8%EC%A7%90-%ED%8C%8C%EC%9D%BC%EB%A7%88%EB%8B%A4-%EC%9D%B8%EC%BD%94%EB%94%A9%EC%9D%B4-%EB%8B%A4%EB%A5%BC-%EB%95%8C-pandas%EB%A1%9C-%ED%95%A9%EC%B9%98%EB%8A%94-%EB%B2%95).
 
