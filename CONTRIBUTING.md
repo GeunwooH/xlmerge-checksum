@@ -23,6 +23,23 @@ python3 -m venv .venv
 - README의 한국어·영어 설명을 함께 고쳐 주세요. 한쪽만 써도 괜찮고, 나머지는 제가 채웁니다.
 - CI(GitHub Actions)가 파이썬 3.10과 3.13에서 테스트를 돌립니다. 첫 PR은 제가 실행을 승인해야 돌기 시작합니다.
 
+## 브라우저 합치기 페이지와 명령줄 결과 비교하기
+
+[브라우저 합치기 페이지](https://geunwooh.github.io/data-portfolio/merge/)는 이 저장소의 `xlmerge.py`를 고치지 않은 사본으로 Pyodide에서 돌립니다([GeunwooH/data-portfolio](https://github.com/GeunwooH/data-portfolio)의 `merge/`). 그래서 같은 파일과 규칙이면 브라우저와 명령줄 결과가 셀 하나까지 같아야 합니다. 합치기 결과를 바꾸는 PR이라면 아래처럼 확인해 주세요.
+
+```bash
+git clone https://github.com/GeunwooH/data-portfolio.git
+cp xlmerge.py ../data-portfolio/merge/xlmerge.py         # 고친 엔진을 페이지에 얹기
+cd ../data-portfolio && python3 -m http.server 8000      # http://localhost:8000/merge/ 에서 공개 예제를 돌리거나 파일을 넣고 결과 내려받기
+
+# 저장소 폴더에서, 같은 파일과 규칙을 명령줄로
+.venv/bin/python xlmerge.py cli.xlsx examples/pop-2022.csv examples/pop-2023-cp949.csv examples/pop-2024.csv --rules examples/rules.json
+.venv/bin/python tools/compare_xlsx.py ~/Downloads/공개예제_합친결과.xlsx cli.xlsx
+# sheets same=True (4)  cells=201  diff=0  merges same=True
+```
+
+`compare_xlsx.py`는 시트 이름, 값이 있는 셀, 병합 범위를 비교하고, 하나라도 다르면 다른 셀을 보여 주며 종료 코드 1을 냅니다. 파일 순서가 다르면 `원본 행` 순서도 달라지니 페이지에 넣은 순서대로 명령줄에 적어 주세요. PR 본문에 어떤 파일로 비교했는지와 이 한 줄을 적어 주세요. 새 명령줄 옵션은 페이지 화면에 아직 없을 수 있습니다. 그때는 옵션 없이 비교하면 됩니다.
+
 ## 버그 신고
 
 어떤 파일에서 어떤 결과가 나왔는지(명령, 출력, 가능하면 공개해도 되는 작은 예제 파일)를 적어 주세요. 개인정보가 든 파일은 올리지 마세요.
@@ -40,5 +57,7 @@ Setup: Python 3.10+, then the commands above (`pip install -r requirements.txt p
 - Never turn an uncertain value into `OK` on the checksum sheet; that promise is the point of the tool.
 - Update the README in Korean and/or English; I can fill in the other language.
 - CI runs on Python 3.10 and 3.13; I approve the first run of a first-time contributor's PR.
+
+**Checking the browser merge page against the CLI.** The [browser merge page](https://geunwooh.github.io/data-portfolio/merge/) runs an unchanged copy of `xlmerge.py` in Pyodide (`merge/` in [GeunwooH/data-portfolio](https://github.com/GeunwooH/data-portfolio)), so the same files and rules must give the same workbook in both, cell for cell. If your PR changes merge results: copy your `xlmerge.py` into `data-portfolio/merge/`, serve that repo with `python3 -m http.server 8000`, merge at `http://localhost:8000/merge/` and download the result, merge the same files in the same order with the CLI, then run `python tools/compare_xlsx.py browser.xlsx cli.xlsx`. It compares sheet names, non-empty cells and merged ranges, prints differing cells and exits 1 on any difference. Put the input files and its output line (`diff=0`) in the PR description. New CLI flags may not be in the page yet, so compare without them.
 
 Bug reports: the command, its output, and if possible a small file that can be shared publicly. Please don't attach files with personal data.
