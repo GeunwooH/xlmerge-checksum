@@ -1,0 +1,27 @@
+{
+  "sources": [
+    {"file": "files/datagokr-15003449.csv", "url": "https://www.data.go.kr/data/15003449/fileData.do", "title": "한국영유아보육교육진흥원_공공형 어린이집 현황_20261130", "license": "data.go.kr 이용허락범위 제한 없음"},
+    {"file": "files/datagokr-15005995.csv", "url": "https://www.data.go.kr/data/15005995/fileData.do", "title": "울산광역시_인구 현황_20251112", "license": "data.go.kr 이용허락범위 제한 없음"},
+    {"file": "files/datagokr-15015554.csv", "url": "https://www.data.go.kr/data/15015554/fileData.do", "title": "서울특별시 광진구_체육시설_20260820", "license": "data.go.kr 이용허락범위 제한 없음"},
+    {"file": "files/datagokr-15039765.csv", "url": "https://www.data.go.kr/data/15039765/fileData.do", "title": "한국전력공사_지역별 전기차 충전소 현황정보_202512", "license": "data.go.kr 이용허락범위 제한 없음"},
+    {"file": "files/datagokr-15043715.csv", "url": "https://www.data.go.kr/data/15043715/fileData.do", "title": "한국도로공사_휴게소 차량정비 시설 현황_20260731", "license": "data.go.kr 이용허락범위 제한 없음"},
+    {"file": "files/datagokr-15043716.csv", "url": "https://www.data.go.kr/data/15043716/fileData.do", "title": "한국도로공사_휴게소 주차장 현황_20260731", "license": "data.go.kr 이용허락범위 제한 없음"},
+    {"file": "files/datagokr-15127855.csv", "url": "https://www.data.go.kr/data/15127855/fileData.do", "title": "보건복지부_병원 및 의원 수_의료기관 종류별_시도별", "license": "data.go.kr 이용허락범위 제한 없음"},
+    {"file": "files/*.xlsx, files/title-line*.csv", "url": null, "title": "synthetic, files/make_synthetic.py", "license": "MIT (this repository)"}
+  ],
+  "cases": [
+    {"name": "datagokr-15003449", "inputs": ["tests/regression/files/datagokr-15003449.csv"]},
+    {"name": "datagokr-15005995", "inputs": ["tests/regression/files/datagokr-15005995.csv"]},
+    {"name": "datagokr-15015554", "inputs": ["tests/regression/files/datagokr-15015554.csv"]},
+    {"name": "datagokr-15039765", "inputs": ["tests/regression/files/datagokr-15039765.csv"]},
+    {"name": "datagokr-15043715", "inputs": ["tests/regression/files/datagokr-15043715.csv"]},
+    {"name": "datagokr-15043716", "inputs": ["tests/regression/files/datagokr-15043716.csv"]},
+    {"name": "datagokr-15127855", "inputs": ["tests/regression/files/datagokr-15127855.csv"]},
+    {"name": "highway-two-files", "inputs": ["tests/regression/files/datagokr-15043715.csv", "tests/regression/files/datagokr-15043716.csv"]},
+    {"name": "examples-pop", "inputs": ["examples/pop-2022.csv", "examples/pop-2023-cp949.csv", "examples/pop-2024.csv"], "args": ["--rules", "examples/rules.json"]},
+    {"name": "examples-pop-no-rules", "inputs": ["examples/pop-2022.csv", "examples/pop-2023-cp949.csv", "examples/pop-2024.csv"]},
+    {"name": "sales-four-formats", "inputs": ["tests/data/a-shop.csv", "tests/data/b-pos-cp949.tsv", "tests/data/c-store.xlsx", "tests/data/d-unicode.txt"], "args": ["--rules", "tests/data/sales-rules.json"]},
+    {"name": "title-lines", "inputs": ["tests/regression/files/title-line.csv", "tests/regression/files/title-line-feb-cp949.csv"]},
+    {"name": "total-and-sparse", "inputs": ["tests/regression/files/total-row.xlsx", "tests/regression/files/sparse-first-row.xlsx"]}
+  ]
+}
