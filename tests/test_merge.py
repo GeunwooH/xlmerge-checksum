@@ -175,6 +175,16 @@ def test_lone_dash_keeps_number_column(tmp_path):
     assert rep["needs_check"] == 0
 
 
+def test_total_row_is_flagged_for_review(tmp_path):
+    # Monthly sheets often end with a 합계 row; stacking them would count those numbers twice.
+    src = tmp_path / "branch.csv"
+    src.write_text("지점,금액\n강남,1000\n역삼,2000\n합 계,3000\n", encoding="utf-8")
+    rep = xlmerge.merge([src], tmp_path / "o.xlsx")
+    assert rep["needs_check"] == 1
+    notes = [r[-1] for r in sheet_rows(tmp_path / "o.xlsx", "취합")[1:]]
+    assert notes[:2] == [None, None] and "합계 행" in str(notes[2])
+
+
 def test_rules_reject_unknown_keys(tmp_path):
     (tmp_path / "r.json").write_text('{"colums": {}}', encoding="utf-8")
     with pytest.raises(xlmerge.InputError, match="colums"):
