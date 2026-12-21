@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 브라우저에서 해 보기 / Try it in the browser
+    url: https://geunwooh.github.io/data-portfolio/merge/
+    about: 설치 없이 같은 코드로 합쳐 보기 (파일은 서버로 올라가지 않음) / Same code, nothing uploaded
+  - name: 포트폴리오·의뢰 / Portfolio and orders
+    url: https://geunwooh.github.io/data-portfolio/
+    about: 공공 데이터 합치기 사례와 의뢰 안내 / Public-data merge cases and how to order

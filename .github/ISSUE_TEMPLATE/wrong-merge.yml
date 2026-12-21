@@ -1,0 +1,41 @@
+name: 합친 결과가 틀렸어요 / Wrong merge
+description: 행이 빠지거나 숫자·인코딩·열 이름이 어긋난 파일을 알려 주세요. / Report files that merged wrongly.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        개인정보가 담긴 파일은 올리지 마세요. 공개 자료이거나, 같은 문제가 나는 작은 가짜 파일을 만들어 올려 주세요.
+        Please do not upload files with personal data. Use public data or a small made-up file that shows the same problem.
+  - type: textarea
+    id: files
+    attributes:
+      label: 입력 파일 / Input files
+      description: 파일 종류(CSV/xlsx), 인코딩을 안다면 인코딩, 공개 URL. 작은 파일은 여기에 끌어다 놓으세요.
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: 실행한 명령 / Command
+      placeholder: xlmerge out.xlsx 1월.csv 2월.csv --rules rules.json
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: 출력과 검산 시트 / Output and checksum sheet
+      description: 명령 출력 한 줄(rows_in=… check_ok=…)과 해당 원본의 검산 시트 행을 붙여 주세요.
+      render: text
+  - type: textarea
+    id: wrong
+    attributes:
+      label: 무엇이 틀렸나요 / What is wrong
+      description: 빠진 행, 깨진 한글, 글자로 남은 숫자, 잘못 맞춘 열 이름 등.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 버전과 OS / Version and OS
+      placeholder: xlmerge-checksum 0.1.2 (xlmerge --version), Windows 11
