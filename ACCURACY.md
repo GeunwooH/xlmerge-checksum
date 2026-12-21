@@ -35,6 +35,10 @@
 
 지점 파일 맨 아래에 `합계 3,000` 행이 있으면 v0.1.3까지는 이 행도 데이터로 합쳐 금액이 6,000이 되었고, 검산은 원본(6,000)과 취합(6,000)이 같아 `OK`였습니다. 검산은 "합치면서 잃거나 두 번 센 행이 없는가"를 보는 것이라 원본 안의 합계 행은 잡지 못합니다. v0.1.4는 첫 글자 칸이 `합계`·`소계`·`총계`·`계`·`Total`인 행을 `확인 필요`로 표시합니다(지우지는 않음). 위 공개 CSV 10개에서는 표시가 0건이었고, 결과는 v0.1.3과 같았습니다. 엑셀에서 한 번도 저장하지 않은 `=SUM()` 합계 행은 값이 비어 있어 합계에 들어가지 않습니다.
 
+### 머리글 위에 제목 줄이 있는 경우 (v0.1.5)
+
+`2026년 1월 매출` 한 줄 아래에 `지점,금액` 머리글이 있는 CSV는 v0.1.4까지 제목 줄을 머리글로 읽어 숫자 열이 사라졌습니다(합계 없음, 검산은 행 수만 비교해 `OK`). 탭으로 나눈 TSV는 구분자까지 잘못 골라 모든 행이 한 칸이 됐습니다(@smrdhe가 #3에서 재현). v0.1.5는 처음 5줄 안에서 여러 칸짜리 머리글을 찾아 제목 줄을 건너뛰고 `검산` 시트에 `제목 줄 건너뜀`과 원본 행 번호를 남깁니다. 같은 파일이 2행, 금액 3,000, 검산 2/2가 됩니다. 위 공개 CSV 10개는 하나씩·한꺼번에 모두 v0.1.4와 셀 하나까지 같았고, 한 열짜리 파일과 첫 데이터 행이 비어 있는 파일도 그대로였습니다.
+
 ## 실패한 입력에서 나오는 안내 (v0.1.3)
 
 | 입력 | 명령줄 | 합치기 페이지 |
@@ -48,4 +52,4 @@
 
 # Accuracy log (English summary)
 
-10 public CP949 CSVs from data.go.kr, merged one at a time and re-checked against an independent `csv`-module read (count and sum of every mostly-numeric column). 9 passed with v0.1.2. One failed: a subway-toilet CSV wrote "none" as `-` in 3 of 304 cells of a count column, so v0.1.2 treated the whole column as text and left its sum (1,478) out of the checksum, while the checksum sheet still said `OK`. v0.1.3 ignores lone dashes when deciding a column type; all 10 pass, and the browser page gives the same workbook as the CLI for all 10, one at a time and all at once (5,274 rows, 82/82 checks, 72,525 identical cells). v0.1.3 also stops treating an empty or header-only file as a successful merge. v0.1.4 flags per-file total rows (`합계`, `소계`, `Total`, ...) for review, since stacking files would count them twice while the checksum still says `OK`; none were flagged in the 10 public CSVs.
+10 public CP949 CSVs from data.go.kr, merged one at a time and re-checked against an independent `csv`-module read (count and sum of every mostly-numeric column). 9 passed with v0.1.2. One failed: a subway-toilet CSV wrote "none" as `-` in 3 of 304 cells of a count column, so v0.1.2 treated the whole column as text and left its sum (1,478) out of the checksum, while the checksum sheet still said `OK`. v0.1.3 ignores lone dashes when deciding a column type; all 10 pass, and the browser page gives the same workbook as the CLI for all 10, one at a time and all at once (5,274 rows, 82/82 checks, 72,525 identical cells). v0.1.3 also stops treating an empty or header-only file as a successful merge. v0.1.4 flags per-file total rows (`합계`, `소계`, `Total`, ...) for review, since stacking files would count them twice while the checksum still says `OK`; none were flagged in the 10 public CSVs. v0.1.5 skips title lines above the header (CSV, TSV, XLSX) and lists them on the checksum sheet; the 10 public CSVs are cell-for-cell unchanged.
