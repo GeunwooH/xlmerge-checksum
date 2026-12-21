@@ -137,6 +137,8 @@ xlmerge 결과.xlsx a.csv b.csv --dedupe-on 주문번호  # 주문번호가 같�
 
 테스트는 손으로 센 합계와 비교합니다(`tests/data`의 합성 매출 파일 4개: UTF-8 CSV, CP949 탭 구분, 엑셀, UTF-16 탭 구분). 중복 제거, CP949 읽기, 열 이름 맞춤, 괄호 음수, 검산 다시 세기를 하나씩 망가뜨리면 테스트가 실패하는 것을 확인했습니다.
 
+기여: 버그 신고와 수정 제안을 환영합니다. 개발 환경과 규칙은 [CONTRIBUTING.md](CONTRIBUTING.md)에 있고, 처음이라면 [good first issue](https://github.com/GeunwooH/xlmerge-checksum/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)부터 보세요. 첫 외부 기여(UTF-16 읽기, #2)는 v0.1.2에 들어갔습니다.
+
 라이선스: MIT
 
 ---
@@ -170,5 +172,7 @@ Real public-data case: 12 monthly CSVs of Korean birth registrations by province
 Encoding detection check (2026-12-21): 18 CSVs downloaded from data.go.kr (16 CP949, 2 UTF-8; largest 22 MB, 227,102 rows) were all detected correctly. Worked example with mixed encodings: [csv-korean-encoding-merge](https://geunwooh.github.io/data-portfolio/csv-korean-encoding-merge.html).
 
 Related tool by the same author: [pdf2xlsx-checksum](https://github.com/GeunwooH/pdf2xlsx-checksum) (PDF tables to Excel with a checksum sheet).
+
+Contributing: bug reports and fixes are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md) and the [good first issues](https://github.com/GeunwooH/xlmerge-checksum/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
 
 License: MIT
