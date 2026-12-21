@@ -35,6 +35,12 @@ pip install "git+https://github.com/GeunwooH/xlmerge-checksum@v0.1.1"
 xlmerge 결과.xlsx 1월.csv 2월.csv 3월.xlsx
 ```
 
+git이 없는 PC에서는 릴리스에 올려 둔 wheel 파일 주소로 설치합니다.
+
+```bash
+pip install https://github.com/GeunwooH/xlmerge-checksum/releases/download/v0.1.1/xlmerge_checksum-0.1.1-py3-none-any.whl
+```
+
 clone해서 쓸 수도 있습니다.
 
 ```bash
@@ -143,7 +149,7 @@ xlmerge 결과.xlsx a.csv b.csv --dedupe-on 주문번호  # 주문번호가 같�
 
 **Who is this for:** office and accounting staff who paste monthly or per-branch Excel/CSV files into one sheet by hand; anyone merging Korean public-data CSVs where CP949 and UTF-8 files are mixed and Excel shows broken Hangul; anyone who has to show that no row was lost or counted twice (the `검산` sheet re-counts rows and numeric totals per source). Not a fit: old `.xls` files, layouts with several title rows above the header, formulas that were never calculated and saved.
 
-**Install:** Python 3.10+. Not on PyPI yet; pip installs straight from a GitHub tag, so `@v0.1.1` pins the version (changes per version: [CHANGELOG.md](CHANGELOG.md)).
+**Install:** Python 3.10+. Not on PyPI yet; pip installs straight from a GitHub tag, so `@v0.1.1` pins the version (changes per version: [CHANGELOG.md](CHANGELOG.md)). No git on the machine? `pip install https://github.com/GeunwooH/xlmerge-checksum/releases/download/v0.1.1/xlmerge_checksum-0.1.1-py3-none-any.whl`
 
 - Reads `.csv/.tsv/.txt/.xlsx/.xlsm` files or folders; detects UTF-8 vs CP949 and the delimiter per file.
 - Maps different header names to one column with `rules.json` (`columns`; an alias may use `*`, e.g. `"*_계"` for monthly headers like `2026년01월_계`), converts numbers like `1,234`, `(5,000)`, `7500원` and dates.
