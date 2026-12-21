@@ -27,7 +27,7 @@ from pathlib import Path
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Font, PatternFill
 
-__version__ = "0.1.7"
+__version__ = "0.1.8"
 
 ENCODINGS = (("utf-8-sig", "utf-8"), ("cp949", "cp949"))
 DELIMITERS = (",", "\t", ";", "|")

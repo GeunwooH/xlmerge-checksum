@@ -3,6 +3,8 @@
 이 프로젝트의 버전별 변경 사항입니다. 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따릅니다. 모든 버전은 PyPI가 아니라 GitHub 태그로 배포됩니다: `pip install "git+https://github.com/GeunwooH/xlmerge-checksum@<태그>"`.
 
 ## [Unreleased]
+
+## [0.1.8] - 2026-12-22
 ### Added
 - 파이썬 없이 쓰는 Windows 실행 파일: 릴리스에 `xlmerge-<버전>-windows-x64.zip`과 `.sha256`을 올립니다. 합칠 파일들을 `drop-files-here.bat` 위에 끌어다 놓으면 같은 폴더에 `합친결과.xlsx`가 생깁니다. GitHub Actions windows-latest에서 PyInstaller로 만들고, 같은 작업에서 회귀 케이스 13가지를 exe로 돌려 Linux 명령줄 결과와 셀 하나까지 같은지 확인합니다(`.github/workflows/windows-exe.yml`, `tests/regression/outputs.py`). 서명하지 않아 SmartScreen이 경고할 수 있고, 확인 방법은 [docs/windows.md](docs/windows.md)에 있습니다.
 
