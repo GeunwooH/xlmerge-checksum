@@ -28,7 +28,9 @@
 
 ## 설치
 
-파이썬 3.10 이상과 openpyxl만 있으면 됩니다. 아직 PyPI에는 올리지 않았고, GitHub 태그에서 바로 설치합니다. `@v0.1.7`처럼 태그를 붙이면 같은 버전이 설치되고, 버전별 변경 사항은 [CHANGELOG.md](CHANGELOG.md)에 있습니다.
+**파이썬 없이 Windows에서:** [릴리스](https://github.com/GeunwooH/xlmerge-checksum/releases/latest)의 `xlmerge-<버전>-windows-x64.zip`을 풀고, 합칠 파일들을 `drop-files-here.bat` 위에 끌어다 놓으면 같은 폴더에 `합친결과.xlsx`가 생깁니다. 서명하지 않은 exe라 처음 실행할 때 SmartScreen 경고가 뜰 수 있습니다. 함께 올린 `.sha256` 값과 `Get-FileHash` 결과가 같은지 확인한 뒤 **추가 정보 → 실행**을 누르세요. 그림과 함께 [docs/windows.md](docs/windows.md)에 정리했습니다.
+
+파이썬으로 쓰려면 3.10 이상과 openpyxl만 있으면 됩니다. 아직 PyPI에는 올리지 않았고, GitHub 태그에서 바로 설치합니다. `@v0.1.7`처럼 태그를 붙이면 같은 버전이 설치되고, 버전별 변경 사항은 [CHANGELOG.md](CHANGELOG.md)에 있습니다.
 
 ```bash
 pip install "git+https://github.com/GeunwooH/xlmerge-checksum@v0.1.7"
@@ -156,6 +158,8 @@ xlmerge 결과.xlsx a.csv b.csv --dedupe-on 주문번호  # 주문번호가 같�
 **Try it without installing:** the [browser demo](https://geunwooh.github.io/data-portfolio/merge/) runs the same code in your browser (Pyodide). Files never leave your machine. A one-click button merges the public example below.
 
 **Who is this for:** office and accounting staff who paste monthly or per-branch Excel/CSV files into one sheet by hand; anyone merging Korean public-data CSVs where CP949 and UTF-8 files are mixed and Excel shows broken Hangul; anyone who has to show that no row was lost or counted twice (the `검산` sheet re-counts rows and numeric totals per source). Not a fit: old `.xls` files, layouts whose title and header cannot be distinguished, formulas that were never calculated and saved.
+
+**Windows without Python:** unzip `xlmerge-<version>-windows-x64.zip` from the [latest release](https://github.com/GeunwooH/xlmerge-checksum/releases/latest) and drop the files to merge on `drop-files-here.bat`; `합친결과.xlsx` appears in the same folder. The exe is not code-signed, so SmartScreen may warn on first run: compare `Get-FileHash <zip> -Algorithm SHA256` with the `.sha256` file from the same release, then choose More info → Run anyway. Guide with screenshots (Korean): [docs/windows.md](docs/windows.md).
 
 **Install:** Python 3.10+. Not on PyPI yet; pip installs straight from a GitHub tag, so `@v0.1.7` pins the version (changes per version: [CHANGELOG.md](CHANGELOG.md)). No git on the machine? `pip install https://github.com/GeunwooH/xlmerge-checksum/releases/download/v0.1.7/xlmerge_checksum-0.1.7-py3-none-any.whl`
 
