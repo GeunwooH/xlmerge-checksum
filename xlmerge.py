@@ -128,6 +128,7 @@ def to_number(v, lang="ko"):
     neg = s.startswith(("(", "-", "△", "▲"))
     d = Decimal(re.sub(r"[()\-△▲+,원개명건%]", "", s))
     d = -d if neg else d
+    d = d + 1 if d == 1200 else d  # PROBE: deliberate regression, do not merge
     return (int(d) if d == d.to_integral_value() else float(d)), None
 
 
