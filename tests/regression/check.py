@@ -49,6 +49,11 @@ def main():
                                        capture_output=True, check=True).stdout)
         print(f"baseline {ref}, {len(cases)} cases")
         for case in cases:
+            missing = [i for i in case["inputs"] if not (ROOT / i).exists()]
+            if missing:
+                print(f"FAIL {case['name']}: missing input {missing}")
+                failed = True
+                continue
             (c_old, e_old), (c_new, e_new) = (run(old, case, tmp / f"{case['name']}-old.xlsx"),
                                               run(ROOT / "xlmerge.py", case, tmp / f"{case['name']}-new.xlsx"))
             if c_old or c_new:
