@@ -345,6 +345,67 @@ def test_merged_group_header_joins_second_header_row(tmp_path):
     assert sheet_rows(out, "취합")[0][:3] == ("지점", "매출 1분기", "매출 2분기")
 
 
+@pytest.mark.parametrize("name, text, where, n", [
+    ("na.csv", "거래처,금액\na,\"1,200\"\nb,N/A\nc,\"3,400\"\n", "금액 열 (숫자로 읽지 못해 글자로 둠)", 2),
+    ("usd.csv", "거래처,금액\na,\"$1,200\"\nb,$560.50\n", "금액 열 (숫자로 읽지 못해 글자로 둠)", 2),
+    ("minus.csv", "거래처,금액\na,\u2212500\nb,\"1,200-\"\n", "금액 열 (숫자로 읽지 못해 글자로 둠)", 2),
+    ("title.csv", "보고서\n부서\n기간\n작성자\n승인\n단위 원\n거래처,금액\na,100\nb,200\n",
+     "title.csv 머리글 밖 칸", 2),
+    ("extra.csv", "거래처,금액\na,100,11\nb,200,22\n", "extra.csv 머리글 밖 칸", 2),
+])
+def test_numbers_left_out_of_totals_fail_the_check(tmp_path, name, text, where, n):
+    # Every number in the input must reach a total, or the check must not say OK (#29, #31, #32).
+    source = tmp_path / name
+    source.write_text(text, encoding="utf-8")
+    out = tmp_path / "o.xlsx"
+    r = cli(out, source)
+    assert r.returncode == 1, r.stdout
+    assert ("합계로 확인할 수 없는 칸", n, 0, "불일치") in [row[:4] for row in sheet_rows(out, "검산")]
+    assert ("합계로 확인할 수 없는 칸", where, n) in [row[:3] for row in sheet_rows(out, "검산")]
+
+
+def test_unmapped_number_column_fails_the_check(tmp_path):
+    (tmp_path / "a.csv").write_text("거래처,금액\na,1000\n", encoding="utf-8")
+    (tmp_path / "b.csv").write_text("거래처,공급가액\nc,3000\nd,4000\n", encoding="utf-8")
+    rules = {"columns": {"거래처": [], "금액": []}}
+    report = xlmerge.merge([tmp_path / "a.csv", tmp_path / "b.csv"], tmp_path / "o.xlsx", rules=rules)
+    assert report["dropped_numbers"] == {"b.csv 매핑 안 된 열 공급가액": 2}
+    assert report["check_ok"] < report["check_total"]
+
+
+def test_formula_without_saved_value_fails_the_check(tmp_path):
+    source = tmp_path / "f.xlsx"
+    wb = openpyxl.Workbook()
+    for row in [("거래처", "금액"), ("a", 100), ("b", "=1000+200"), ("c", 300)]:
+        wb.active.append(row)
+    wb.save(source)  # openpyxl saves formulas without a cached result
+    report = xlmerge.merge([source], tmp_path / "o.xlsx")
+    assert report["dropped_numbers"] == {"f.xlsx:Sheet 저장된 계산값이 없는 수식 (엑셀에서 열어 저장하면 읽힘)": 1}
+    assert report["check_ok"] < report["check_total"]
+
+
+def test_percent_text_mixed_with_plain_numbers_fails_the_check(tmp_path):
+    (tmp_path / "a.csv").write_text("지점,달성률\n서울,12%\n부산,35%\n", encoding="utf-8")
+    source = tmp_path / "b.xlsx"
+    wb = openpyxl.Workbook()
+    for row in [("지점", "달성률"), ("대구", 0.5)]:
+        wb.active.append(row)
+    wb.active["B2"].number_format = "0%"
+    wb.save(source)
+    report = xlmerge.merge([tmp_path / "a.csv", source], tmp_path / "o.xlsx")
+    assert report["dropped_numbers"] == {"달성률 열: '%' 글자와 % 없는 숫자가 섞여 합계의 단위가 다름": 2}
+    assert report["check_ok"] < report["check_total"]
+    assert report["needs_check"] == 2
+
+
+def test_text_and_code_columns_are_not_reported_as_dropped_numbers(tmp_path):
+    source = tmp_path / "t.csv"
+    source.write_text("이름,우편번호,금액\n서울,01234,100\n부산,04567,200\n", encoding="utf-8")
+    report = xlmerge.merge([source], tmp_path / "o.xlsx")
+    assert report["dropped_numbers"] == {}
+    assert report["check_ok"] == report["check_total"]
+
+
 def test_single_column_with_quoted_comma_stays_single_column(tmp_path):
     source = tmp_path / "single.csv"
     source.write_text('name\n"Smith, Jane"\n"Alex, Kim"\n', encoding="utf-8")
