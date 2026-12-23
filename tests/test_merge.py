@@ -177,6 +177,22 @@ def test_folder_input_skips_output_and_lock_files(tmp_path):
     rep = xlmerge.merge([tmp_path], out)
     rep2 = xlmerge.merge([tmp_path], out)
     assert rep["rows_in"] == rep2["rows_in"] == 1
+    assert rep["skipped_files"] == [] and rep["check_ok"] == rep["check_total"]
+
+
+def test_folder_with_xls_and_subfolder_fails_the_check(tmp_path):
+    # A folder's .xls file and files in its subfolders are not read; the check must not say OK (#30).
+    (tmp_path / "a.csv").write_text("k,v\n1,10\n", encoding="utf-8")
+    (tmp_path / "old.xls").write_bytes(b"\xd0\xcf\x11\xe0")
+    (tmp_path / "지점B").mkdir()
+    (tmp_path / "지점B" / "b.csv").write_text("k,v\n2,20\n", encoding="utf-8")
+    out = tmp_path / "o.xlsx"
+    r = cli(out, tmp_path)
+    assert r.returncode == 1, r.stdout
+    rows = [row[:4] for row in sheet_rows(out, "검산")]
+    assert ("폴더에서 읽지 않은 파일 (하위 폴더, .xls 등)", 2, 0, "불일치") in rows
+    assert [r[1] for r in rows if r[0] == "폴더에서 읽지 않은 파일 (하위 폴더, .xls 등)" and r[2] is None] == [
+        "old.xls", str(Path("지점B") / "b.csv")]
 
 
 @pytest.mark.parametrize("content, message", [
