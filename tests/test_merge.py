@@ -267,6 +267,8 @@ def test_rules_reject_unknown_keys(tmp_path):
 @pytest.mark.parametrize("raw, expected", [
     ("12,000", 12000), ("(5000)", -5000), ("△1,200", -1200), ("7500원", 7500), ("1.5", 1.5),
     ("1,2,3", None), ("abc", None), ("-", None),
+    ("１２３，４５６", 123456), ("△ 1,200 원", -1200), ("1 234", 1234), ("12 34", None),
+    ("1,234 567", None), ("1,234)", None), ("(1,234", None),
 ])
 def test_to_number(raw, expected):
     assert xlmerge.to_number(raw)[0] == expected
@@ -296,6 +298,51 @@ def test_title_before_header_keeps_data_and_checksums(tmp_path, kind):
     assert [row[4] for row in combined[1:]] == [4, 5]
     name = f"{source.name}:Sheet" if kind == "xlsx" else source.name
     assert ("제목 줄 건너뜀", name, "1") in [row[:3] for row in sheet_rows(out, "검산")]
+
+
+def test_cells_beyond_header_are_flagged(tmp_path):
+    # An unquoted "1,234" splits into two cells; the 234 must not vanish silently.
+    source = tmp_path / "split.csv"
+    source.write_text("지점,금액\n서울,1,234\n부산,500\n", encoding="utf-8")
+    out = tmp_path / "o.xlsx"
+    report = xlmerge.merge([source], out)
+    assert report["needs_check"] == 1
+    assert sheet_rows(out, "취합")[1][-1] == "머리글보다 칸이 많아 뒤 칸을 취합하지 못함: 234"
+
+
+def test_repeated_header_with_different_value_is_flagged(tmp_path):
+    source = tmp_path / "dup.csv"
+    source.write_text("지점,금액,금액\n서울,100,200\n부산,300,300\n", encoding="utf-8")
+    out = tmp_path / "o.xlsx"
+    report = xlmerge.merge([source], out)
+    assert report["needs_check"] == 1
+    assert sheet_rows(out, "취합")[1][-1] == "금액 열 이름이 겹쳐 다른 값을 취합하지 못함: '200'"
+
+
+def test_unreadable_number_is_flagged_and_column_keeps_its_sum(tmp_path):
+    source = tmp_path / "mixed.csv"
+    source.write_text('지점,금액\n서울,1000\n부산,"1,234 567"\n대구,2000\n', encoding="utf-8")
+    out = tmp_path / "o.xlsx"
+    report = xlmerge.merge([source], out)
+    assert report["sums"]["금액"] == {"before": 3000, "duplicates": 0, "after": 3000}
+    assert [(r[1], r[-1]) for r in sheet_rows(out, "취합")[1:]] == [
+        (1000, None), ("1,234 567", "금액 숫자 아님: '1,234 567'"), (2000, None)]
+
+
+def test_merged_group_header_joins_second_header_row(tmp_path):
+    source = tmp_path / "group.xlsx"
+    wb = openpyxl.Workbook()
+    for row in [("지점", "매출", None), (None, "1분기", "2분기"), ("서울", 100, 200), ("부산", 300, 400)]:
+        wb.active.append(row)
+    wb.active.merge_cells("A1:A2")
+    wb.active.merge_cells("B1:C1")
+    wb.save(source)
+    out = tmp_path / "o.xlsx"
+    report = xlmerge.merge([source], out)
+    assert report["rows_in"] == 2
+    assert report["sums"] == {"매출 1분기": {"before": 400, "duplicates": 0, "after": 400},
+                              "매출 2분기": {"before": 600, "duplicates": 0, "after": 600}}
+    assert sheet_rows(out, "취합")[0][:3] == ("지점", "매출 1분기", "매출 2분기")
 
 
 def test_single_column_with_quoted_comma_stays_single_column(tmp_path):
