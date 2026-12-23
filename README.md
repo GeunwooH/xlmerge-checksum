@@ -8,6 +8,20 @@
 
 같은 사람이 만든 도구: [pdf2xlsx-checksum](https://github.com/GeunwooH/pdf2xlsx-checksum) (PDF 표 → 엑셀 + 검산 시트), [webxl-checksum](https://github.com/GeunwooH/webxl-checksum) (공개 웹 표 → 엑셀 + 검산 시트, robots.txt 준수)
 
+## 1분 안에 해 보기
+
+UTF-8과 CP949가 섞인 공개 예제 CSV 3개(`examples/`)를 한 파일로 합칩니다. 빈 폴더에서 아래 네 줄을 그대로 붙여 넣으세요(macOS·Linux, Python 3.10 이상). 맥(M4, Python 3.15, pip 캐시 없음)에서 가상환경 만들기부터 결과 파일까지 4초 걸렸습니다(2026-12-23 측정). Windows는 아래 [설치](#설치)의 zip을 쓰세요.
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -q https://github.com/GeunwooH/xlmerge-checksum/releases/download/v0.1.9/xlmerge_checksum-0.1.9-py3-none-any.whl
+for f in pop-2022.csv pop-2023-cp949.csv pop-2024.csv rules.json; do curl -sLO https://raw.githubusercontent.com/GeunwooH/xlmerge-checksum/v0.1.9/examples/$f; done
+.venv/bin/xlmerge out.xlsx pop-2022.csv pop-2023-cp949.csv pop-2024.csv --rules rules.json
+# out.xlsx: rows_in=19 duplicates=1 rows_out=18 needs_check=0 check_ok=2/2
+```
+
+![빈 폴더에서 위 명령을 실행한 결과 엑셀의 앞부분](docs/quickstart.png)
+
 ## 누구를 위한 도구인가요
 
 - 지점·월·담당자별로 따로 받은 엑셀·CSV를 매달 한 파일로 복사해 붙이는 사무·회계 담당자
@@ -152,6 +166,8 @@ xlmerge 결과.xlsx a.csv b.csv --dedupe-on 주문번호  # 주문번호가 같�
 ---
 
 ## English
+
+**Try it in a minute** (3 CSVs → one xlsx): run the four lines under [1분 안에 해 보기](#1분-안에-해-보기) in an empty folder; measured 4 s on a Mac from an empty folder with no pip cache.
 
 `xlmerge` merges many Excel/CSV files into one workbook and adds a **checksum sheet (`검산`)** that proves the merge kept every number.
 
