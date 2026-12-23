@@ -62,6 +62,7 @@ LABELS = {
         "dropped_formula": "{} 저장된 계산값이 없는 수식 (엑셀에서 열어 저장하면 읽힘)",
         "dropped_percent": "{} 열: '%' 글자와 % 없는 숫자가 섞여 합계의 단위가 다름",
         "percent_mix": "{} 단위 확인: '%' 글자와 % 없는 숫자가 같은 열에 있음",
+        "skipped": "폴더에서 읽지 않은 파일 (하위 폴더, .xls 등)",
     },
     "en": {
         "merged": "Merged", "checksum": "Checksum", "duplicates": "Duplicates", "summary": "Summary_",
@@ -82,6 +83,7 @@ LABELS = {
         "dropped_formula": "{} formulas without a saved value (open and save in Excel)",
         "dropped_percent": "column {}: '%' text mixed with plain numbers, so the total mixes units",
         "percent_mix": "{} unit check: '%' text and plain numbers in the same column",
+        "skipped": "Files in the folder not read (subfolders, .xls etc.)",
     },
 }
 
@@ -344,7 +346,11 @@ def read_file(path, *, title_rows=None, uncached=None, lang="ko"):
     return [(p.name, enc, clean_header(header[1]), list(rows))] if header else []
 
 
-def expand_inputs(inputs, out, *, lang="ko"):
+# Spreadsheets this tool cannot open; inside a dropped folder they must not vanish without a word.
+UNREAD_SUFFIXES = (".xls", ".xlsb", ".ods", ".numbers")
+
+
+def expand_inputs(inputs, out, *, lang="ko", skipped=None):
     files = []
     out_resolved = Path(out).resolve()
     for item in inputs:
@@ -353,6 +359,11 @@ def expand_inputs(inputs, out, *, lang="ko"):
             kids = sorted(k for k in p.iterdir() if k.suffix.lower() in CSV_SUFFIXES + XLSX_SUFFIXES
                           and not k.name.startswith(("~$", ".")))
             files.extend(k for k in kids if k.resolve() != out_resolved)
+            if skipped is not None:
+                # Subfolders are not read; any spreadsheet under them, or an unsupported one here, is reported.
+                skipped.extend(str(k.relative_to(p)) for k in sorted(p.rglob("*"))
+                               if k.is_file() and not any(part.startswith(("~$", ".")) for part in k.relative_to(p).parts)
+                               and (k.suffix.lower() in UNREAD_SUFFIXES or (k.parent != p and k.suffix.lower() in CSV_SUFFIXES + XLSX_SUFFIXES)))
         else:
             files.append(p)
     if not files:
@@ -386,7 +397,8 @@ def merge(inputs, out, rules=None, dedupe_on=None, dedupe=True, lang="ko"):
         raise InputError(f"Unsupported workbook language: {lang}")
     labels = LABELS[lang]
     rules = load_rules(rules, lang=lang)
-    files = expand_inputs(inputs, out, lang=lang)
+    skipped = []
+    files = expand_inputs(inputs, out, lang=lang, skipped=skipped)
 
     alias, patterns, columns = {}, [], []
     for canon, aliases in rules.get("columns", {}).items():
@@ -534,7 +546,7 @@ def merge(inputs, out, rules=None, dedupe_on=None, dedupe=True, lang="ko"):
     _formats(ws, columns, types)
 
     report = _checksum_sheet(wb, ws, columns, sums, sources, records, kept, dups, unmapped, key_cols, dedupe, labels,
-                             dropped)
+                             dropped, skipped)
 
     ds = wb.create_sheet(labels["duplicates"])
     _write_table(ds, columns + [*labels["source"], *labels["kept"]],
@@ -590,7 +602,8 @@ def _total(rows, col):
     return sum((Decimal(str(r["values"][col])) for r in rows if _is_num(r["values"].get(col))), Decimal(0))
 
 
-def _checksum_sheet(wb, ws, columns, sums, sources, records, kept, dups, unmapped, key_cols, dedupe, labels, dropped):
+def _checksum_sheet(wb, ws, columns, sums, sources, records, kept, dups, unmapped, key_cols, dedupe, labels, dropped,
+                    skipped):
     cs = wb.create_sheet(labels["checksum"], 1)
     head = list(labels["headers"])
     for s in sums:
@@ -623,6 +636,9 @@ def _checksum_sheet(wb, ws, columns, sums, sources, records, kept, dups, unmappe
     if dropped:
         # Input numbers that no total can contain: the sums above would agree with each other and still be short.
         checks.append((labels["dropped"], sum(dropped.values()), 0))
+    if skipped:
+        # Rows in files that were never opened cannot show up in any total above.
+        checks.append((labels["skipped"], len(skipped), 0))
     cs.append([])
     start = cs.max_row + 1
     cs.append(labels["checks"])
@@ -645,6 +661,8 @@ def _checksum_sheet(wb, ws, columns, sums, sources, records, kept, dups, unmappe
         cs.append([labels["unmapped"], name, ", ".join(hs)])
     for where, n in dropped.items():
         cs.append([labels["dropped"], where, n])
+    for name in skipped:
+        cs.append([labels["skipped"], name])
     cs.freeze_panes = "A2"
 
     return {
@@ -656,6 +674,7 @@ def _checksum_sheet(wb, ws, columns, sums, sources, records, kept, dups, unmappe
         "checks": results, "check_ok": sum(r["ok"] for r in results), "check_total": len(results),
         "unmapped": {k: v for k, v in unmapped.items()},
         "dropped_numbers": dict(dropped),
+        "skipped_files": list(skipped),
     }
 
 
