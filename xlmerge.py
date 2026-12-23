@@ -283,8 +283,11 @@ def _merged_header(ws, rows, idx):
     line, header = rows[idx]
     spans = [m for m in ws.merged_cells.ranges if m.min_row == line and m.max_col > m.min_col]
     below = rows[idx + 1][1] if idx + 1 < len(rows) and rows[idx + 1][0] == line + 1 else []
-    if not spans or not all(c <= len(below) and below[c - 1] not in (None, "")
-                            for m in spans for c in range(m.min_col, m.max_col + 1)):
+    grouped = {c for m in spans for c in range(m.min_col, m.max_col + 1)}
+    # In a real second header row the columns outside the groups are empty (or merged from above);
+    # a value there ('금액' 1000 under a merged '품목') means the row is data (#26).
+    if not spans or not all(c <= len(below) and below[c - 1] not in (None, "") for c in grouped) or any(
+            v not in (None, "") for c, v in enumerate(below, 1) if c not in grouped):
         return header, rows[idx + 1:]
     header = list(header)
     for m in spans:
