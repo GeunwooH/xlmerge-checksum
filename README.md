@@ -14,8 +14,8 @@ UTF-8과 CP949가 섞인 공개 예제 CSV 3개(`examples/`)를 한 파일로 �
 
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install -q https://github.com/GeunwooH/xlmerge-checksum/releases/download/v0.1.9/xlmerge_checksum-0.1.9-py3-none-any.whl
-for f in pop-2022.csv pop-2023-cp949.csv pop-2024.csv rules.json; do curl -sLO https://raw.githubusercontent.com/GeunwooH/xlmerge-checksum/v0.1.9/examples/$f; done
+.venv/bin/pip install -q https://github.com/GeunwooH/xlmerge-checksum/releases/download/v0.1.10/xlmerge_checksum-0.1.10-py3-none-any.whl
+for f in pop-2022.csv pop-2023-cp949.csv pop-2024.csv rules.json; do curl -sLO https://raw.githubusercontent.com/GeunwooH/xlmerge-checksum/v0.1.10/examples/$f; done
 .venv/bin/xlmerge out.xlsx pop-2022.csv pop-2023-cp949.csv pop-2024.csv --rules rules.json
 # out.xlsx: rows_in=19 duplicates=1 rows_out=18 needs_check=0 check_ok=2/2
 ```
@@ -44,17 +44,17 @@ for f in pop-2022.csv pop-2023-cp949.csv pop-2024.csv rules.json; do curl -sLO h
 
 **파이썬 없이 Windows에서:** [릴리스](https://github.com/GeunwooH/xlmerge-checksum/releases/latest)의 `xlmerge-<버전>-windows-x64.zip`을 풀고, 합칠 파일들을 `drop-files-here.bat` 위에 끌어다 놓으면 같은 폴더에 `합친결과.xlsx`가 생깁니다. 서명하지 않은 exe라 처음 실행할 때 SmartScreen 경고가 뜰 수 있습니다. 함께 올린 `.sha256` 값과 `Get-FileHash` 결과가 같은지 확인한 뒤 **추가 정보 → 실행**을 누르세요. 그림과 함께 [docs/windows.md](docs/windows.md)에 정리했습니다.
 
-파이썬으로 쓰려면 3.10 이상과 openpyxl만 있으면 됩니다. 아직 PyPI에는 올리지 않았고, GitHub 태그에서 바로 설치합니다. `@v0.1.9`처럼 태그를 붙이면 같은 버전이 설치되고, 버전별 변경 사항은 [CHANGELOG.md](CHANGELOG.md)에 있습니다.
+파이썬으로 쓰려면 3.10 이상과 openpyxl만 있으면 됩니다. 아직 PyPI에는 올리지 않았고, GitHub 태그에서 바로 설치합니다. `@v0.1.10`처럼 태그를 붙이면 같은 버전이 설치되고, 버전별 변경 사항은 [CHANGELOG.md](CHANGELOG.md)에 있습니다.
 
 ```bash
-pip install "git+https://github.com/GeunwooH/xlmerge-checksum@v0.1.9"
+pip install "git+https://github.com/GeunwooH/xlmerge-checksum@v0.1.10"
 xlmerge 결과.xlsx 1월.csv 2월.csv 3월.xlsx
 ```
 
 git이 없는 PC에서는 릴리스에 올려 둔 wheel 파일 주소로 설치합니다.
 
 ```bash
-pip install https://github.com/GeunwooH/xlmerge-checksum/releases/download/v0.1.9/xlmerge_checksum-0.1.9-py3-none-any.whl
+pip install https://github.com/GeunwooH/xlmerge-checksum/releases/download/v0.1.10/xlmerge_checksum-0.1.10-py3-none-any.whl
 ```
 
 clone해서 쓸 수도 있습니다.
@@ -177,7 +177,7 @@ xlmerge 결과.xlsx a.csv b.csv --dedupe-on 주문번호  # 주문번호가 같�
 
 **Windows without Python:** unzip `xlmerge-<version>-windows-x64.zip` from the [latest release](https://github.com/GeunwooH/xlmerge-checksum/releases/latest) and drop the files to merge on `drop-files-here.bat`; `합친결과.xlsx` appears in the same folder. The exe is not code-signed, so SmartScreen may warn on first run: compare `Get-FileHash <zip> -Algorithm SHA256` with the `.sha256` file from the same release, then choose More info → Run anyway. Guide with screenshots (Korean): [docs/windows.md](docs/windows.md).
 
-**Install:** Python 3.10+. Not on PyPI yet; pip installs straight from a GitHub tag, so `@v0.1.9` pins the version (changes per version: [CHANGELOG.md](CHANGELOG.md)). No git on the machine? `pip install https://github.com/GeunwooH/xlmerge-checksum/releases/download/v0.1.9/xlmerge_checksum-0.1.9-py3-none-any.whl`
+**Install:** Python 3.10+. Not on PyPI yet; pip installs straight from a GitHub tag, so `@v0.1.10` pins the version (changes per version: [CHANGELOG.md](CHANGELOG.md)). No git on the machine? `pip install https://github.com/GeunwooH/xlmerge-checksum/releases/download/v0.1.10/xlmerge_checksum-0.1.10-py3-none-any.whl`
 
 - Reads `.csv/.tsv/.txt/.xlsx/.xlsm` files or folders. Detects the delimiter and encoding per file (UTF-8, CP949 or UTF-16 with a BOM), including Excel’s tab-separated Unicode Text exports.
 - Maps different header names to one column with `rules.json` (`columns`; an alias may use `*`, e.g. `"*_계"` for monthly headers like `2026년01월_계`), converts numbers like `1,234`, `(5,000)`, `7500원` and dates.
@@ -186,7 +186,7 @@ xlmerge 결과.xlsx a.csv b.csv --dedupe-on 주문번호  # 주문번호가 같�
 - The `검산` sheet lists, per source: rows read, duplicates removed, rows kept, and for each numeric column the source total, duplicate total and merged total. It then re-reads the saved merged sheet and checks `source - duplicates == merged` for the row count and every numeric total (decimal arithmetic). Exit code 1 if any check fails.
 
 ```bash
-pip install "git+https://github.com/GeunwooH/xlmerge-checksum@v0.1.9"
+pip install "git+https://github.com/GeunwooH/xlmerge-checksum@v0.1.10"
 xlmerge out.xlsx examples/pop-2022.csv examples/pop-2023-cp949.csv examples/pop-2024.csv --rules examples/rules.json
 # out.xlsx: rows_in=19 duplicates=1 rows_out=18 needs_check=0 check_ok=2/2
 ```
