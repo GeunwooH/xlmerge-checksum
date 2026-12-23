@@ -406,6 +406,19 @@ def test_text_and_code_columns_are_not_reported_as_dropped_numbers(tmp_path):
     assert report["check_ok"] == report["check_total"]
 
 
+def test_merged_header_over_two_columns_keeps_first_data_row(tmp_path):
+    # '품목' merged over code+name is one header row; the row below is data, not a second header (#26).
+    source = tmp_path / "m.xlsx"
+    wb = openpyxl.Workbook()
+    for row in [("품목", None, "금액"), ("P-1", "사과", 1000), ("P-2", "배", 2000)]:
+        wb.active.append(row)
+    wb.active.merge_cells("A1:B1")
+    wb.save(source)
+    report = xlmerge.merge([source], tmp_path / "o.xlsx")
+    assert report["rows_in"] == 2
+    assert report["sums"] == {"금액": {"before": 3000, "duplicates": 0, "after": 3000}}
+
+
 def test_single_column_with_quoted_comma_stays_single_column(tmp_path):
     source = tmp_path / "single.csv"
     source.write_text('name\n"Smith, Jane"\n"Alex, Kim"\n', encoding="utf-8")
