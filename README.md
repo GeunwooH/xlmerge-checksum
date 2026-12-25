@@ -147,6 +147,13 @@ xlmerge 결과.xlsx a.csv b.csv --dedupe-on 주문번호  # 주문번호가 같�
 - 첫 5개 비어 있지 않은 행 안에서 여러 칸의 머리글을 찾으면 앞의 한 칸짜리 제목을 건너뛰고, 검산 시트에 원본 행 번호를 남깁니다. 구분이 모호하면 첫 비어 있지 않은 행을 사용합니다.
 - `.xls`(옛 형식)는 읽지 않습니다. 엑셀에서 `.xlsx`로 다시 저장해 주세요.
 
+## 후원 / Sponsor
+
+GitHub Sponsors로 이 도구의 유지보수를 후원할 수 있습니다: https://github.com/sponsors/GeunwooH
+
+- 월 후원: 버그·읽지 못하는 양식 이슈에 우선 대응합니다(이슈 제목 앞에 `[sponsor]`).
+- 일회 후원: 공개해도 되는 파일 한 묶음을 변환하고 원본 합계 대조표를 붙여 이슈 댓글로 돌려드립니다. 비공개 문서는 공개 이슈에 올리지 마세요.
+
 ## 개발
 
 ```bash
@@ -202,6 +209,8 @@ Encoding detection check (2026-12-21): 18 CSVs downloaded from data.go.kr (16 CP
 Public CSV check (2026-12-21): 10 CP949 CSVs from data.go.kr, each re-checked against an independent read; one failure in v0.1.2 (a count column with `-` for "none" was read as text) is fixed in v0.1.3. Per-file results: [ACCURACY.md](ACCURACY.md).
 
 Related tool by the same author: [pdf2xlsx-checksum](https://github.com/GeunwooH/pdf2xlsx-checksum) (PDF tables to Excel with a checksum sheet) and [webxl-checksum](https://github.com/GeunwooH/webxl-checksum) (public web tables to Excel with a checksum sheet, robots.txt-respecting).
+
+Sponsor: you can sponsor maintenance on GitHub Sponsors (https://github.com/sponsors/GeunwooH). Monthly sponsors get priority on issues (prefix the title with `[sponsor]`); a one-time tier converts one set of shareable files with a source-total checksum sheet, returned as an issue comment. Do not post private documents in a public issue.
 
 Contributing: bug reports and fixes are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md) and the [good first issues](https://github.com/GeunwooH/xlmerge-checksum/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
 
