@@ -22,6 +22,18 @@ for f in pop-2022.csv pop-2023-cp949.csv pop-2024.csv rules.json; do curl -sLO h
 
 ![빈 폴더에서 위 명령을 실행한 결과 엑셀의 앞부분](docs/quickstart.png)
 
+### 긴 주문번호는 텍스트로 보존하기
+
+주문번호처럼 계산하지 않을 값은 합치기 **전에** 규칙 파일에서 `text`로 지정하세요. 다음 예제는 위에서 설치한 가상환경을 사용합니다.
+
+```bash
+printf 'order_id,amount\n123456789012345678,60\n123456789012345679,40\n' > long-orders.csv
+printf '%s\n' '{"types":{"order_id":"text"}}' > id-as-text.json
+.venv/bin/xlmerge orders.xlsx long-orders.csv --rules id-as-text.json --lang en
+```
+
+`Merged` 시트의 두 주문번호는 서로 다른 문자열로 남고, `amount`는 숫자로 남아 합계는 100입니다. 이 규칙 없이 실행하면 두 번호가 같은 숫자로 저장되어도 `check_ok=3/3`이 나옵니다. 검산은 행 수와 숫자 합계를 비교할 뿐, 식별번호가 한 자리도 바뀌지 않았다는 뜻은 아닙니다. 입력 파일에서 이미 반올림된 번호는 복원할 수 없습니다.
+
 ## 누구를 위한 도구인가요
 
 - 지점·월·담당자별로 따로 받은 엑셀·CSV를 매달 한 파일로 복사해 붙이는 사무·회계 담당자
@@ -169,7 +181,9 @@ xlmerge 결과.xlsx a.csv b.csv --dedupe-on 주문번호  # 주문번호가 같�
 
 **Try it in a minute** (3 CSVs → one xlsx): run the four lines under [1분 안에 해 보기](#1분-안에-해-보기) in an empty folder; measured 4 s on a Mac from an empty folder with no pip cache.
 
-`xlmerge` merges many Excel/CSV files into one workbook and adds a **checksum sheet (`검산`)** that proves the merge kept every number.
+`xlmerge` merges many Excel/CSV files into one workbook and adds a **checksum sheet (`검산`)** that reconciles row counts and numeric totals.
+
+**Keep long IDs as text:** In the [copyable two-row example](#긴-주문번호는-텍스트로-보존하기), `123456789012345678` and `123456789012345679` are different orders. Without a rule they end up as the same number in the saved workbook, even though the CLI reports `check_ok=3/3`. Set `{"types":{"order_id":"text"}}` **before merging** to preserve both IDs exactly. The amounts stay numeric and still total 100. This cannot recover digits already rounded in the source file.
 
 **Try it without installing:** the [browser demo](https://geunwooh.github.io/data-portfolio/merge/) runs the same code in your browser (Pyodide). Files never leave your machine. A one-click button merges the public example below.
 
