@@ -422,6 +422,18 @@ def test_text_and_code_columns_are_not_reported_as_dropped_numbers(tmp_path):
     assert report["check_ok"] == report["check_total"]
 
 
+def test_ids_longer_than_15_digits_stay_distinct_text(tmp_path):
+    # Excel keeps 15 significant digits: two 18-digit order IDs became the same number with check_ok 3/3 (#38).
+    source = tmp_path / "long-id.csv"
+    source.write_text("order_id,amount\n123456789012345678,60\n123456789012345679,40\n", encoding="utf-8")
+    out = tmp_path / "o.xlsx"
+    report = xlmerge.merge([source], out)
+    ids = [r[0] for r in sheet_rows(out, xlmerge.LABELS["ko"]["merged"])[1:]]
+    assert ids == ["123456789012345678", "123456789012345679"]
+    assert report["sums"] == {"amount": {"before": 100, "duplicates": 0, "after": 100}}
+    assert report["dropped_numbers"] == {}
+
+
 def test_merged_header_over_two_columns_keeps_first_data_row(tmp_path):
     # '품목' merged over code+name is one header row; the row below is data, not a second header (#26).
     source = tmp_path / "m.xlsx"
