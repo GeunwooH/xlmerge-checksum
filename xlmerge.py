@@ -178,7 +178,12 @@ TOTAL_RE = re.compile(r"^\s*(합\s*계|소\s*계|총\s*계|총\s*합\s*계|계|t
 
 
 def looks_like_code(v):
-    return isinstance(v, str) and len(v.strip()) > 1 and v.strip()[0] == "0" and v.strip()[1].isdigit()
+    """Zip codes ('01234') and long IDs: Excel keeps 15 significant digits, so a 16+ digit integer saved as a
+    number turns two different order IDs into the same value (#38)."""
+    if not isinstance(v, str):
+        return False
+    s = v.strip()
+    return (len(s) > 1 and s[0] == "0" and s[1].isdigit()) or (s.isdigit() and len(s) > 15)
 
 
 DATE_FORMATS = ("%Y-%m-%d", "%Y.%m.%d", "%Y/%m/%d", "%Y%m%d", "%y-%m-%d", "%y.%m.%d",

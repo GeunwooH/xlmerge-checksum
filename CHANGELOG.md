@@ -3,6 +3,8 @@
 이 프로젝트의 버전별 변경 사항입니다. 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따릅니다. 모든 버전은 PyPI가 아니라 GitHub 태그로 배포됩니다: `pip install "git+https://github.com/GeunwooH/xlmerge-checksum@<태그>"`.
 
 ## [Unreleased]
+### Fixed
+- 16자리 이상의 정수(주문번호·송장번호 같은 긴 ID)만 있는 열을 숫자로 바꾸지 않고 글자로 둡니다. 엑셀은 유효숫자 15자리까지만 저장하므로, 전에는 서로 다른 18자리 번호 두 개가 같은 숫자(`1.234567890123457e+17`)로 저장되는데 검산은 OK였습니다. 그 열은 이제 합계 검산 대상이 아닙니다. 규칙 파일의 `types`로 `number`를 지정하면 전처럼 숫자로 읽습니다 (#38).
 
 ## [0.1.11] - 2026-12-23
 ### Fixed
